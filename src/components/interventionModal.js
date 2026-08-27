@@ -1,4 +1,4 @@
-﻿// Smart Intervention Modal, 60-Second Breathing Reset Guide, and 20-Min Focus Mode Blocker
+// Smart Intervention Modal, 60-Second Breathing Reset Guide, and 20-Min Focus Mode Blocker
 
 export function renderInterventionModals(state) {
   const { intervention, focusMode, user } = state;

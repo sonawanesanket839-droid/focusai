@@ -1,4 +1,4 @@
-﻿// Profile Page Component with Level Progression, Achievement Badges, and Activity History
+// Profile Page Component with Level Progression, Achievement Badges, and Activity History
 
 export function renderProfilePage(state) {
   const { user, badges, completedChallengeIds, projects } = state;

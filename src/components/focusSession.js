@@ -1,4 +1,4 @@
-﻿// Deep Focus Session Timer Component with Audio Synthesizer, Circular Progress, and XP Rewards
+// Deep Focus Session Timer Component with Audio Synthesizer, Circular Progress, and XP Rewards
 
 export function renderFocusSessionPage(state) {
   const { timer, projects, user } = state;

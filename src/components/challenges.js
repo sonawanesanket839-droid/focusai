@@ -1,4 +1,4 @@
-﻿// Personalized Challenges Page with Interest Filters, Live Interactive Drills, and XP Rewards
+// Personalized Challenges Page with Interest Filters, Live Interactive Drills, and XP Rewards
 
 export function renderChallengesPage(state, selectedCategory = 'All') {
   const { challenges, completedChallengeIds, activeChallenge } = state;

@@ -1,4 +1,4 @@
-﻿// Centralized reactive state manager for FocusAI with LocalStorage persistence
+// Centralized reactive state manager for FocusAI with LocalStorage persistence
 
 import { INITIAL_USER, INITIAL_APP_SWITCHES, CHALLENGES_DATA, INITIAL_PROJECTS, BADGES_DATA, WEEKLY_DATA } from './data.js';
 import { soundEngine } from './audio.js';

@@ -1,4 +1,4 @@
-﻿// AI Attention Coach "Zenith" Component with Real-Time Simulated Reasoning
+// AI Attention Coach "Zenith" Component with Real-Time Simulated Reasoning
 
 export function renderAICoachPage(state) {
   const { chatHistory, user } = state;

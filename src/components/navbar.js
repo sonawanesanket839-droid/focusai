@@ -1,4 +1,4 @@
-﻿// Modern Glass Navbar with interactive state, badges, and mobile drawer
+// Modern Glass Navbar with interactive state, badges, and mobile drawer
 
 export function renderNavbar(state, onNavigate) {
   const { currentView, user, scoreDeltaNotice } = state;

@@ -1,4 +1,4 @@
-﻿// Web Audio API Synthesizer for Focus Soundscapes and UI Audio
+// Web Audio API Synthesizer for Focus Soundscapes and UI Audio
 
 class SoundEngine {
   constructor() {

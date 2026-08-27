@@ -1,4 +1,4 @@
-﻿// Collaborative Projects Page Component for Gen Z Squads
+// Collaborative Projects Page Component for Gen Z Squads
 
 export function renderProjectsPage(state) {
   const { projects, user } = state;

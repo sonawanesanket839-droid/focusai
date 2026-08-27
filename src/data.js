@@ -1,4 +1,4 @@
-﻿// Mock behavioral data, challenges, projects, and coach knowledge
+// Mock behavioral data, challenges, projects, and coach knowledge
 
 export const INITIAL_USER = {
   name: "Alex Rivera",

@@ -1,4 +1,4 @@
-﻿# 🎯 FocusAI — AI-Powered Attention Training Platform for Gen Z
+# 🎯 FocusAI — AI-Powered Attention Training Platform for Gen Z
 
 > "Train Your Focus. Don't Just Track Your Screen Time."
 

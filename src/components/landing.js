@@ -1,4 +1,4 @@
-﻿// Landing Page for FocusAI - Premium Dark Futuristic Gen-Z Aesthetic
+// Landing Page for FocusAI - Premium Dark Futuristic Gen-Z Aesthetic
 
 export function renderLandingPage(state) {
   const { user } = state;

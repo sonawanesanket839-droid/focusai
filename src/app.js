@@ -1,4 +1,4 @@
-﻿// Main FocusAI Application Orchestrator & View Controller
+// Main FocusAI Application Orchestrator & View Controller
 
 import { store } from './state.js';
 import { renderNavbar } from './components/navbar.js';

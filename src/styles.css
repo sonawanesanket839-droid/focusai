@@ -1,55 +1,65 @@
-﻿@layer utilities {
-  .glass-card {
-    background: rgba(18, 20, 31, 0.75);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-  }
-  .glass-card-hover {
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  }
-  .glass-card-hover:hover {
-    background: rgba(23, 26, 41, 0.85);
-    border-color: rgba(0, 242, 254, 0.3);
-    transform: translateY(-2px);
-    box-shadow: 0 12px 30px -10px rgba(0, 242, 254, 0.15);
-  }
-  .glass-input {
-    background: rgba(15, 17, 26, 0.7);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    backdrop-filter: blur(8px);
-  }
-  .glass-input:focus {
-    border-color: #00F2FE;
-    box-shadow: 0 0 15px rgba(0, 242, 254, 0.2);
-  }
-  .text-gradient-cyan {
-    background: linear-gradient(135deg, #00F2FE 0%, #4FACFE 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-  }
-  .text-gradient-violet {
-    background: linear-gradient(135deg, #A855F7 0%, #EC4899 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-  }
-  .text-gradient-neon {
-    background: linear-gradient(135deg, #00FF9D 0%, #00F2FE 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-  }
-  .border-gradient {
-    border-image: linear-gradient(135deg, #00F2FE, #8A2BE2) 1;
-  }
-  .glow-cyan {
-    box-shadow: 0 0 20px rgba(0, 242, 254, 0.35);
-  }
-  .glow-violet {
-    box-shadow: 0 0 20px rgba(138, 43, 226, 0.35);
-  }
-  .glow-neon {
-    box-shadow: 0 0 20px rgba(0, 255, 157, 0.35);
-  }
+/* Custom Glassmorphism & Cyber Utility Classes */
+.glass-card {
+  background: rgba(18, 20, 31, 0.75);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.glass-card-hover {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.glass-card-hover:hover {
+  background: rgba(23, 26, 41, 0.85);
+  border-color: rgba(0, 242, 254, 0.3);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 30px -10px rgba(0, 242, 254, 0.15);
+}
+
+.glass-input {
+  background: rgba(15, 17, 26, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(8px);
+}
+
+.glass-input:focus {
+  border-color: #00F2FE;
+  box-shadow: 0 0 15px rgba(0, 242, 254, 0.2);
+}
+
+.text-gradient-cyan {
+  background: linear-gradient(135deg, #00F2FE 0%, #4FACFE 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.text-gradient-violet {
+  background: linear-gradient(135deg, #A855F7 0%, #EC4899 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.text-gradient-neon {
+  background: linear-gradient(135deg, #00FF9D 0%, #00F2FE 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.border-gradient {
+  border-image: linear-gradient(135deg, #00F2FE, #8A2BE2) 1;
+}
+
+.glow-cyan {
+  box-shadow: 0 0 20px rgba(0, 242, 254, 0.35);
+}
+
+.glow-violet {
+  box-shadow: 0 0 20px rgba(138, 43, 226, 0.35);
+}
+
+.glow-neon {
+  box-shadow: 0 0 20px rgba(0, 255, 157, 0.35);
 }
 
 /* Custom Scrollbar */

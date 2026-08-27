@@ -1,4 +1,4 @@
-﻿// Dashboard Page Component with Focus Score, App Switch Telemetry, AI Insight, and Weekly Chart
+// Dashboard Page Component with Focus Score, App Switch Telemetry, AI Insight, and Weekly Chart
 
 export function renderDashboardPage(state) {
   const { user, appSwitches, weeklyData } = state;
