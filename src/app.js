@@ -10,6 +10,8 @@ import { renderChallengesPage } from './components/challenges.js';
 import { renderProjectsPage, renderCreateProjectModalHTML } from './components/projects.js';
 import { renderAICoachPage } from './components/aiCoach.js';
 import { renderProfilePage } from './components/profile.js';
+import { renderFloatingCoach } from './components/floatingCoach.js';
+import { renderToastStack } from './components/toast.js';
 
 let chartInstance = null;
 window.__selectedCategory = 'All';
@@ -50,12 +52,14 @@ function renderApp() {
   }
 
   root.innerHTML = `
-    <div class="min-h-screen flex flex-col bg-[#090A0F] text-slate-100 selection:bg-cyan-500/30 selection:text-cyan-200">
+    <div class="min-h-screen flex flex-col bg-[#090A0F] text-slate-100 selection:bg-cyan-500/30 selection:text-cyan-200 relative">
       ${renderNavbar(state, (view) => store.navigate(view))}
       <main class="flex-grow">
         ${mainContent}
       </main>
       ${renderInterventionModals(state)}
+      ${renderFloatingCoach(state)}
+      ${renderToastStack(state)}
     </div>
   `;
 
@@ -69,10 +73,15 @@ function renderApp() {
     setTimeout(initDashboardChart, 50);
   }
 
-  // Scroll chat to bottom if on AI coach
-  if (currentView === 'coach') {
-    const box = document.getElementById('chatMessagesBox');
-    if (box) box.scrollTop = box.scrollHeight;
+  // Auto-scroll chat boxes
+  const pageChatBox = document.getElementById('chatMessagesBox');
+  if (pageChatBox) {
+    pageChatBox.scrollTop = pageChatBox.scrollHeight;
+  }
+
+  const floatingChatBox = document.getElementById('floatingChatMessagesBox');
+  if (floatingChatBox) {
+    floatingChatBox.scrollTop = floatingChatBox.scrollHeight;
   }
 }
 
@@ -206,6 +215,47 @@ window.__focusApp = {
   startFocusRescue: (mins) => store.startFocusRescue(mins),
   activateFocusMode: (mins) => store.activateFocusMode(mins),
   exitFocusMode: (completed) => store.exitFocusMode(completed),
+  
+  // Floating Zenith AI Coach Handlers
+  toggleFloatingChat: (force) => store.toggleFloatingChat(force),
+  clearChatHistory: () => store.clearChatHistory(),
+  sendCoachPrompt: (text) => store.sendCoachMessage(text),
+  handleChatSubmit: (form) => {
+    const input = form.chatInput;
+    if (input && input.value.trim()) {
+      store.sendCoachMessage(input.value.trim());
+      input.value = '';
+    }
+  },
+  handleFloatingChatSubmit: (form) => {
+    const input = form.chatInput;
+    if (input && input.value.trim()) {
+      store.sendCoachMessage(input.value.trim());
+      input.value = '';
+    }
+  },
+  handleCoachAction: (type, data) => {
+    if (type === 'focus_rescue') {
+      store.startFocusRescue(data.minutes || 10);
+    } else if (type === 'challenge') {
+      store.openChallenge(data.challengeId || 'c1');
+    } else if (type === 'project_focus') {
+      store.setTimerMode(25, `${data.projectTitle}: ${data.taskTitle}`);
+      store.navigate('focus');
+      store.startTimer();
+      store.isFloatingChatOpen = false;
+    } else if (type === 'breathing') {
+      store.startBreathingReset();
+      store.isFloatingChatOpen = false;
+    } else if (type === 'focus_mode') {
+      store.activateFocusMode(data.minutes || 20);
+    } else if (type === 'navigate') {
+      store.navigate(data.view || 'dashboard');
+      store.isFloatingChatOpen = false;
+    }
+  },
+  removeToast: (id) => store.removeToast(id),
+
   setChallengeCategory: (cat) => {
     window.__selectedCategory = cat;
     renderApp();
@@ -273,16 +323,6 @@ window.__focusApp = {
   launchTaskFocusSession: (projTitle, taskTitle) => {
     store.setTimerMode(25, `${projTitle}: ${taskTitle}`);
     store.navigate('focus');
-  },
-  sendCoachPrompt: (text) => {
-    store.sendCoachMessage(text);
-  },
-  handleChatSubmit: (form) => {
-    const input = form.chatInput;
-    if (input && input.value.trim()) {
-      store.sendCoachMessage(input.value.trim());
-      input.value = '';
-    }
   },
   toggleMobileMenu: (force) => {
     const drawer = document.getElementById('mobileMenuDrawer');

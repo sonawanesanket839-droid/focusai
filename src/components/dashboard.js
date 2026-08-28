@@ -1,7 +1,7 @@
 // Dashboard Page Component with Focus Score, App Switch Telemetry, AI Insight, and Weekly Chart
 
 export function renderDashboardPage(state) {
-  const { user, appSwitches, weeklyData } = state;
+  const { user, appSwitches, weeklyData, timer, lastTelemetryTime } = state;
   const hours = Math.floor(user.todayFocusMinutes / 60);
   const mins = user.todayFocusMinutes % 60;
   const focusTimeFormatted = `${hours}h ${mins}m`;
@@ -23,7 +23,14 @@ export function renderDashboardPage(state) {
               ${user.level}
             </span>
           </div>
-          <p class="text-sm text-slate-400 mt-1">Here is your neural attention telemetry and daily focus pulse.</p>
+          <div class="flex items-center space-x-2 text-xs text-slate-400 mt-1 font-mono">
+            <span>Neural telemetry active</span>
+            <span>•</span>
+            <span class="text-emerald-400 flex items-center space-x-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span>Last analyzed ${lastTelemetryTime || '2 min ago'}</span>
+            </span>
+          </div>
         </div>
 
         <!-- Quick Top Action Buttons -->
@@ -37,7 +44,7 @@ export function renderDashboardPage(state) {
           </button>
           
           <button 
-            onclick="window.__focusApp.triggerDistractionAlert()"
+            onclick="window.__focusApp.simulateDistraction()"
             class="px-3.5 py-2.5 rounded-xl bg-slate-900 border border-rose-500/30 text-rose-300 text-xs font-medium hover:bg-rose-500/10 transition-all flex items-center space-x-1.5"
             title="Simulate Real-time Distraction Trigger"
           >
@@ -137,7 +144,7 @@ export function renderDashboardPage(state) {
             <div>
               <div class="flex items-center space-x-2">
                 <span class="text-xs font-mono font-bold uppercase text-cyan-400">Zenith AI Focus Insight</span>
-                <span class="text-[10px] px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-mono">Pattern Detected</span>
+                <span class="text-[10px] px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-mono">Updated ${lastTelemetryTime}</span>
               </div>
               <p class="text-sm sm:text-base text-slate-100 mt-1 font-medium">
                 "You switch apps frequently between <span class="text-cyan-300 font-semibold">7–9 PM</span>. A 20-minute focused session may help."
@@ -154,10 +161,11 @@ export function renderDashboardPage(state) {
               <span>Start Focus Session</span>
             </button>
             <button 
-              onclick="window.__focusApp.navigate('coach')"
-              class="px-4 py-2.5 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-700 text-slate-300 text-xs font-medium transition-all"
+              onclick="window.__focusApp.toggleFloatingChat(true)"
+              class="px-4 py-2.5 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-700 text-slate-300 text-xs font-medium transition-all flex items-center space-x-1.5"
             >
-              Ask Coach
+              <i data-lucide="bot" class="w-3.5 h-3.5 text-cyan-400"></i>
+              <span>Ask Zenith</span>
             </button>
           </div>
         </div>
