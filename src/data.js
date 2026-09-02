@@ -1,4 +1,4 @@
-// FocusAI Data Model - Attention Training, Focus Improvement Metrics, 7-Day Challenges, Squads & Rewards
+// FocusAI Data Model - Attention Training, Before vs After Telemetry, 7-Day Challenges, Squads & Rewards
 
 export const INITIAL_USER = {
   name: "Alex Rivera",
@@ -16,29 +16,48 @@ export const INITIAL_USER = {
   completedChallengesCount: 5,
   activeSquadsCount: 2,
   
-  // Focus Improvement Metrics (Measurable stamina & context-switch reduction)
+  // Before vs After FocusAI Telemetry (Prototype Simulation Baseline for SIH)
+  beforeAfter: {
+    before: {
+      avgFocusMinutes: 11,
+      switchesPerHour: 14.0,
+      focusConsistencyPercent: 48
+    },
+    after: {
+      avgFocusMinutes: 24,
+      switchesPerHour: 5.0,
+      focusConsistencyPercent: 81
+    },
+    improvement: {
+      focusTimeDelta: "+118%",
+      switchReductionDelta: "-64%",
+      consistencyDelta: "+69%"
+    }
+  },
+
+  // Focus Improvement Metrics (Current Session & Weekly)
   metrics: {
-    avgFocusTimeMinutes: 18,
+    avgFocusTimeMinutes: 24,
     lastWeekAvgFocusMinutes: 11,
-    focusImprovementPercent: 63, // +63% improvement
-    switchesPerHour: 5.2,
-    lastWeekSwitchesPerHour: 14.5,
-    switchReductionPercent: 64, // -64% context switches
-    focusConsistencyPercent: 88,
+    focusImprovementPercent: 118,
+    switchesPerHour: 5.0,
+    lastWeekSwitchesPerHour: 14.0,
+    switchReductionPercent: 64,
+    focusConsistencyPercent: 81,
     deepSessionsCompleted: 14,
     personalBestMinutes: 52
   },
 
-  // Recent XP Activity Feed
+  // Recent XP Activity Feed (Focus Quality & Habit Reinforcement)
   xpHistory: [
-    { id: 'xp1', title: 'Focus Session Completed (25m)', xp: 40, time: '20 min ago', tag: 'Session' },
-    { id: 'xp2', title: 'Personal Best Record (52m)', xp: 100, time: 'Yesterday', tag: 'Milestone' },
-    { id: 'xp3', title: 'Day 3: Zero-Switch Challenge', xp: 150, time: '2 days ago', tag: 'Challenge' },
+    { id: 'xp1', title: 'Deep Focus Session Completed (25m)', xp: 40, time: '20 min ago', tag: 'Session' },
+    { id: 'xp2', title: 'Personal Best Record (52m Uninterrupted)', xp: 100, time: 'Yesterday', tag: 'Milestone' },
+    { id: 'xp3', title: 'Day 3: Zero-Switch Challenge Cleared', xp: 150, time: '2 days ago', tag: 'Challenge' },
     { id: 'xp4', title: '4-Day Focus Streak Maintained', xp: 80, time: 'Today', tag: 'Streak' }
   ]
 };
 
-// 7-Day Attention & Focus Challenges (Core Purpose)
+// 7-Day Attention & Focus Challenges (Primary Purpose: Neural Stamina Ladders)
 export const FOCUS_CHALLENGES = [
   {
     id: "fc1",
@@ -131,12 +150,12 @@ export const FOCUS_CHALLENGES = [
   }
 ];
 
-// Optional Skill Focus Missions (User chooses what to study; FocusAI trains their focus)
+// Optional Skill Focus Missions (Self-chosen learning topics trained through FocusAI)
 export const SKILL_FOCUS_MISSIONS = [
   {
     id: "sm1",
-    title: "Learn Python — 7-Day Focus Mission",
-    description: "Complete 7 structured 25-minute focus sprints on Python data structures & logic without context switching.",
+    title: "🐍 Python — 7-Day Focus Mission",
+    description: "Build your Python data structures and algorithm skills through structured deep-focus sessions.",
     topic: "Coding",
     difficulty: "Medium",
     sprintsCount: 7,
@@ -146,7 +165,7 @@ export const SKILL_FOCUS_MISSIONS = [
   },
   {
     id: "sm2",
-    title: "UI/UX Design Flow Mission",
+    title: "🎨 UI/UX Design Flow Mission",
     description: "Execute 5 dedicated deep focus sessions designing a dark futuristic design system.",
     topic: "Design",
     difficulty: "Easy",
@@ -157,7 +176,7 @@ export const SKILL_FOCUS_MISSIONS = [
   },
   {
     id: "sm3",
-    title: "Robotics & Edge ML Mission",
+    title: "🤖 Robotics & Edge ML Mission",
     description: "45-minute deep work blocks reading sensor datasheets and writing low-latency C++ firmware.",
     topic: "Robotics",
     difficulty: "Hard",
@@ -168,14 +187,36 @@ export const SKILL_FOCUS_MISSIONS = [
   },
   {
     id: "sm4",
-    title: "Chess Calculation & Focus Mission",
-    description: "Train working memory through 4 intense tactical puzzle sessions without glance distractions.",
-    topic: "Logic & Chess",
+    title: "♟️ Chess Calculation & Tactical Focus Mission",
+    description: "Train working memory through intense tactical calculation blocks without glance distractions.",
+    topic: "Chess & Logic",
     difficulty: "Medium",
     sprintsCount: 4,
     completedSprints: 1,
     xpReward: 150,
     progress: 25
+  },
+  {
+    id: "sm5",
+    title: "📷 Creative Photography & Edit Sprint",
+    description: "Color grading and raw asset curation in uninterrupted 30-minute creative flow chambers.",
+    topic: "Photography",
+    difficulty: "Easy",
+    sprintsCount: 3,
+    completedSprints: 1,
+    xpReward: 120,
+    progress: 33
+  },
+  {
+    id: "sm6",
+    title: "🧊 3D Modeling & Spatial Attention Mission",
+    description: "Complex hard-surface geometry sculpting without tab switching or multitasking.",
+    topic: "3D Art",
+    difficulty: "Hard",
+    sprintsCount: 5,
+    completedSprints: 2,
+    xpReward: 220,
+    progress: 40
   }
 ];
 
@@ -223,7 +264,7 @@ export const SQUAD_CHALLENGES = [
   }
 ];
 
-// Rewards Store (Redeem Focus XP for Prototype Perks & Real Habit Reinforcement)
+// Rewards Store (Habit Reinforcement for Focus Quality)
 export const REWARDS_CATALOG = [
   {
     id: "rew1",
@@ -231,7 +272,7 @@ export const REWARDS_CATALOG = [
     tag: "Prototype Reward",
     type: "coupon",
     costXP: 250,
-    description: "Redeemable towards coding or design learning resources. Prototype partner coupon.",
+    description: "Redeemable towards coding, design, or book learning resources. Prototype partner perk.",
     voucherCode: "FOCUS-LEARN-50X",
     unlocked: false,
     icon: "ticket"
@@ -264,7 +305,7 @@ export const REWARDS_CATALOG = [
     tag: "Mission Pass",
     type: "mission_unlock",
     costXP: 300,
-    description: "Instant access to all 4 multi-day Skill Focus Missions (Python, UI/UX, Robotics, Chess).",
+    description: "Instant access to all multi-day Skill Focus Missions (Python, UI/UX, Robotics, Chess).",
     voucherCode: "MISSION-PASS-ALL",
     unlocked: false,
     icon: "award"
@@ -283,12 +324,12 @@ export const REWARDS_CATALOG = [
 ];
 
 export const INITIAL_APP_SWITCHES = [
-  { time: "7:14 PM", from: "VS Code", to: "Instagram", duration: "12m doomscroll", category: "Social" },
-  { time: "7:28 PM", from: "Instagram", to: "YouTube Shorts", duration: "18m loop", category: "Video" },
-  { time: "7:49 PM", from: "YouTube", to: "WhatsApp Web", duration: "6m chats", category: "Messaging" },
-  { time: "8:05 PM", from: "WhatsApp", to: "Discord", duration: "9m server banter", category: "Community" },
-  { time: "8:22 PM", from: "Discord", to: "VS Code", duration: "4m (low focus)", category: "Dev" },
-  { time: "8:41 PM", from: "VS Code", to: "Instagram", duration: "8m reels", category: "Social" }
+  { time: "7:14 PM", from: "Study (VS Code)", to: "WhatsApp", duration: "2m chat", category: "Messaging" },
+  { time: "7:22 PM", from: "Study (VS Code)", to: "Instagram", duration: "8m reels", category: "Social" },
+  { time: "7:34 PM", from: "Study (Docs)", to: "YouTube Shorts", duration: "12m loop", category: "Video" },
+  { time: "7:51 PM", from: "YouTube", to: "Discord", duration: "5m server", category: "Community" },
+  { time: "8:08 PM", from: "Study (VS Code)", to: "Instagram", duration: "6m scroll", category: "Social" },
+  { time: "8:25 PM", from: "Discord", to: "Study (VS Code)", duration: "4m (fragmented)", category: "Study" }
 ];
 
 export const WEEKLY_DATA = {

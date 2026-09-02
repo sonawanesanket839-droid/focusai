@@ -1,13 +1,13 @@
-// Landing Page Component for FocusAI - Attention Training Platform for Gen Z
+// Landing Page Component for FocusAI - SIH Attention Training Edition
 
 export function renderLandingPage(state) {
   const { user } = state;
-  const { metrics } = user;
+  const { beforeAfter } = user;
 
   return `
     <div class="relative overflow-hidden">
       
-      <!-- Background Ambient Neon Orbs & Cyber Grid -->
+      <!-- Background Ambient Glow & Cyber Grid -->
       <div class="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-[600px] pointer-events-none -z-10 overflow-hidden">
         <div class="absolute top-[-10%] left-[20%] w-[500px] h-[500px] bg-cyan-500/15 rounded-full blur-[120px] animate-pulse-glow"></div>
         <div class="absolute top-[10%] right-[15%] w-[450px] h-[450px] bg-purple-600/15 rounded-full blur-[130px]"></div>
@@ -22,37 +22,37 @@ export function renderLandingPage(state) {
           <span>"We don't want you to use your phone less. We want you to focus better."</span>
         </div>
 
-        <!-- Main Headline -->
+        <!-- Strong Main Headline -->
         <h1 class="text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight text-white max-w-5xl mx-auto leading-[1.1] mb-6">
-          Train Your Focus. <br/>
-          <span class="text-gradient-cyan">Break the Context-Switching Loop.</span>
+          Don't use your phone less. <br/>
+          <span class="text-gradient-cyan">Focus better.</span>
         </h1>
 
-        <!-- Subtitle -->
+        <!-- Supporting Text -->
         <p class="text-base sm:text-xl text-slate-300 max-w-3xl mx-auto font-normal leading-relaxed mb-8">
-          Gen Z and students don't only suffer from screen time. Frequent switching between study, social media, and messaging fragments your working memory. FocusAI trains your neural stamina with AI-guided focus blocks, 7-day challenges, and squad accountability.
+          FocusAI detects context switching, delivers personalized attention interventions, and helps you build stronger deep-focus habits through 7-day challenges, peer squads, and habit rewards.
         </p>
 
-        <!-- CTAs -->
+        <!-- Primary & Secondary CTAs -->
         <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mb-10">
           <button 
-            onclick="window.__focusApp.navigate('dashboard')"
+            onclick="window.__focusApp.navigate('focus')"
             class="w-full sm:w-auto px-8 py-4 rounded-xl bg-gradient-to-r from-cyan-500 via-blue-600 to-indigo-600 text-white font-extrabold text-base shadow-glow-cyan hover:shadow-cyan-400/50 hover:scale-[1.02] transition-all flex items-center justify-center space-x-2"
           >
-            <span>Start Focus Training</span>
-            <i data-lucide="arrow-right" class="w-5 h-5"></i>
+            <i data-lucide="play" class="w-5 h-5 fill-current"></i>
+            <span>Start Focus Session</span>
           </button>
           
           <button 
             onclick="window.__focusApp.startSIHDemoTour()"
-            class="w-full sm:w-auto px-8 py-4 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-cyan-500/40 text-cyan-300 font-bold text-base transition-all flex items-center justify-center space-x-2"
+            class="w-full sm:w-auto px-8 py-4 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-cyan-500/50 text-cyan-300 font-extrabold text-base shadow-2xl hover:border-cyan-400 transition-all flex items-center justify-center space-x-2.5 group"
           >
             <i data-lucide="play-circle" class="w-5 h-5 text-cyan-400"></i>
-            <span>Run 1-Min SIH Live Demo</span>
+            <span>▶ Run SIH Live Demo</span>
           </button>
         </div>
 
-        <!-- 8-Step Core Journey Flow Strip -->
+        <!-- 8-Step Core Journey Strip -->
         <div class="p-4 rounded-2xl glass-card border border-slate-800 max-w-5xl mx-auto mb-16 text-left">
           <div class="text-[10px] font-mono uppercase text-slate-400 font-bold mb-3 text-center sm:text-left">
             THE FOCUSAI ATTENTION TRAINING LOOP:
@@ -71,7 +71,7 @@ export function renderLandingPage(state) {
               4. AI Intervene
             </div>
             <div class="p-2 rounded-xl bg-emerald-950/40 border border-emerald-500/30 text-emerald-300">
-              5. Finish Block
+              5. Deep Focus
             </div>
             <div class="p-2 rounded-xl bg-amber-950/40 border border-amber-500/30 text-amber-300">
               6. Earn XP
@@ -87,121 +87,82 @@ export function renderLandingPage(state) {
 
       </section>
 
-      <!-- Section: Measurable Focus Improvement Metrics -->
+      <!-- Section: Why FocusAI is Different (SIH Differentiator Highlight) -->
       <section class="py-12 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
-        
         <div class="text-center mb-8">
-          <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-cyan-300 text-xs font-mono mb-2">
-            <i data-lucide="trending-up" class="w-3.5 h-3.5"></i>
-            <span>MEASURABLE COGNITIVE IMPROVEMENT</span>
-          </div>
-          <h2 class="text-2xl sm:text-4xl font-extrabold text-white">
-            Focus Improvement Dashboard
-          </h2>
-          <p class="text-xs sm:text-sm text-slate-400 font-mono mt-1">
-            Tracking stamina recovery, not just total screen time
-          </p>
+          <span class="text-xs font-mono uppercase text-cyan-400 font-bold tracking-widest px-3 py-1 rounded bg-cyan-500/10 border border-cyan-500/20">The SIH Differentiator</span>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-white mt-3">Why FocusAI is Different</h2>
+          <p class="text-xs sm:text-sm text-slate-400 font-mono mt-1">Comparing traditional screen-time trackers with real-time attention training</p>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
           
-          <div class="glass-card p-6 rounded-3xl border border-slate-800 text-center">
-            <div class="text-xs font-mono text-slate-400 uppercase">Avg Uninterrupted Focus</div>
-            <div class="text-4xl font-extrabold text-cyan-400 font-mono mt-2">${metrics.avgFocusTimeMinutes} min</div>
-            <div class="text-xs font-mono text-emerald-400 mt-1 font-bold">+${metrics.focusImprovementPercent}% vs last week (11m)</div>
-            <p class="text-[11px] text-slate-400 mt-3">Prefrontal cortex executive control is strengthening.</p>
+          <!-- Traditional Apps -->
+          <div class="glass-card p-6 sm:p-8 rounded-3xl border border-slate-800 space-y-4">
+            <div class="flex items-center space-x-3 text-rose-400">
+              <i data-lucide="x-circle" class="w-6 h-6"></i>
+              <h3 class="text-lg font-bold text-white">Traditional Screen-Time Apps</h3>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed font-sans">
+              "Tell you how long you used your phone after the day is over. Generates passive guilt without fixing context fragmentation."
+            </p>
+            <ul class="text-xs text-slate-400 space-y-2 font-mono">
+              <li>❌ Only tracks total hours passively</li>
+              <li>❌ Ignores rapid switching between tabs</li>
+              <li>❌ No real-time recovery when distracted</li>
+            </ul>
           </div>
 
-          <div class="glass-card p-6 rounded-3xl border border-slate-800 text-center">
-            <div class="text-xs font-mono text-slate-400 uppercase">Context Switches / Hour</div>
-            <div class="text-4xl font-extrabold text-emerald-300 font-mono mt-2">${metrics.switchesPerHour} / hr</div>
-            <div class="text-xs font-mono text-emerald-400 mt-1 font-bold">-${metrics.switchReductionPercent}% switch reduction</div>
-            <p class="text-[11px] text-slate-400 mt-3">Dopamine seeking impulses drastically lowered.</p>
-          </div>
-
-          <div class="glass-card p-6 rounded-3xl border border-slate-800 text-center">
-            <div class="text-xs font-mono text-slate-400 uppercase">Focus Consistency Rate</div>
-            <div class="text-4xl font-extrabold text-indigo-300 font-mono mt-2">${metrics.focusConsistencyPercent}%</div>
-            <div class="text-xs font-mono text-indigo-400 mt-1 font-bold">${metrics.deepSessionsCompleted} Deep Sessions Complete</div>
-            <p class="text-[11px] text-slate-400 mt-3">Maintained across 4-day active streak.</p>
+          <!-- FocusAI -->
+          <div class="glass-card p-6 sm:p-8 rounded-3xl border border-cyan-500/50 space-y-4 shadow-glow-cyan bg-cyan-950/10">
+            <div class="flex items-center space-x-3 text-cyan-400">
+              <i data-lucide="check-circle-2" class="w-6 h-6"></i>
+              <h3 class="text-lg font-bold text-white">FocusAI Attention Platform</h3>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-100 leading-relaxed font-sans">
+              "Understands how frequently your attention is being fragmented in real time and actively trains sustained deep focus."
+            </p>
+            <ul class="text-xs text-cyan-300 space-y-2 font-mono">
+              <li>✓ Detects context-switch anomalies (e.g. 6 switches in 8m)</li>
+              <li>✓ Proactive 60-second attention resets & audio shields</li>
+              <li>✓ 7-Day neural stamina ladders & habit rewards</li>
+            </ul>
           </div>
 
         </div>
-
       </section>
 
-      <!-- Section: 7-Day Challenges & Gamification Overview -->
-      <section class="py-20 bg-[#0E101A]/70 border-t border-slate-800/80">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <!-- Section: Measured Improvement (Before vs After) -->
+      <section class="py-12 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
+        <div class="text-center mb-8">
+          <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs font-mono mb-2">
+            <i data-lucide="trending-up" class="w-3.5 h-3.5"></i>
+            <span>MEASURED IMPROVEMENT IN SUSTAINED ATTENTION</span>
+          </div>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-white">
+            Measured Results: Before vs After FocusAI
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-400 font-mono mt-1">Prototype simulation telemetry</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
           
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-            
-            <div>
-              <span class="text-xs font-mono uppercase text-amber-400 font-bold tracking-widest px-3 py-1 rounded bg-amber-500/10 border border-amber-500/20">Gamified Attention</span>
-              <h2 class="text-3xl sm:text-5xl font-extrabold text-white mt-4 mb-4 font-sans">
-                7-Day Focus Ladders & <span class="text-gradient-cyan">Habit Rewards</span>
-              </h2>
-              <p class="text-slate-300 text-base leading-relaxed mb-6">
-                Gamification designed strictly to reward improvement in focus quality and consistency. Earn XP for completing 25m/45m no-switch sprints, maintaining streaks, and hitting personal bests.
-              </p>
-              
-              <div class="space-y-3 mb-8 text-xs sm:text-sm text-slate-300">
-                <div class="flex items-center space-x-3">
-                  <div class="w-5 h-5 rounded-full bg-cyan-500/20 text-cyan-400 flex items-center justify-center text-xs">✓</div>
-                  <span><strong>7-Day Deep Focus Challenge:</strong> Progressive ladder from 15m up to 45m</span>
-                </div>
-                <div class="flex items-center space-x-3">
-                  <div class="w-5 h-5 rounded-full bg-cyan-500/20 text-cyan-400 flex items-center justify-center text-xs">✓</div>
-                  <span><strong>Squad Accountability:</strong> 4-person peer squads working toward 10h weekly deep goals</span>
-                </div>
-                <div class="flex items-center space-x-3">
-                  <div class="w-5 h-5 rounded-full bg-cyan-500/20 text-cyan-400 flex items-center justify-center text-xs">✓</div>
-                  <span><strong>Rewards Store:</strong> Redeem Focus XP for prototype learning coupons & audio themes</span>
-                </div>
-              </div>
+          <div class="glass-card p-6 rounded-3xl border border-slate-800">
+            <div class="text-xs font-mono text-slate-400 uppercase">Uninterrupted Focus</div>
+            <div class="text-3xl font-extrabold text-cyan-400 font-mono mt-2">11m → 24 min</div>
+            <div class="text-xs font-mono text-emerald-400 mt-1 font-bold">+118% stamina increase</div>
+          </div>
 
-              <div class="flex items-center space-x-4">
-                <button 
-                  onclick="window.__focusApp.navigate('challenges')"
-                  class="px-6 py-3 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs uppercase tracking-wider shadow-glow-cyan transition-all"
-                >
-                  Explore Challenges
-                </button>
-                <button 
-                  onclick="window.__focusApp.navigate('rewards')"
-                  class="px-5 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-semibold text-xs transition-all"
-                >
-                  Rewards Store
-                </button>
-              </div>
-            </div>
+          <div class="glass-card p-6 rounded-3xl border border-slate-800">
+            <div class="text-xs font-mono text-slate-400 uppercase">Context Switches / Hr</div>
+            <div class="text-3xl font-extrabold text-emerald-300 font-mono mt-2">14/hr → 5/hr</div>
+            <div class="text-xs font-mono text-emerald-400 mt-1 font-bold">-64% switch reduction</div>
+          </div>
 
-            <!-- Right: Interactive Squad Challenge Preview Card -->
-            <div class="glass-card p-6 sm:p-8 rounded-3xl border border-emerald-500/40 shadow-2xl relative">
-              <div class="flex items-center justify-between mb-3">
-                <span class="text-xs font-mono px-2.5 py-0.5 rounded bg-emerald-500/10 text-emerald-300 border border-emerald-500/30">
-                  Focus Squad Alpha
-                </span>
-                <span class="text-xs font-mono text-amber-300 font-bold">6d Squad Streak 🔥</span>
-              </div>
-
-              <h3 class="text-xl font-bold text-white mb-2">Weekly Goal: 10 Hours Deep Focus</h3>
-              <p class="text-xs text-slate-300/90 leading-relaxed mb-4">
-                7.2h / 10h completed (72%) • 4 peer members holding each other accountable.
-              </p>
-
-              <div class="w-full bg-slate-900 h-2 rounded-full mb-6 overflow-hidden border border-slate-800">
-                <div class="bg-gradient-to-r from-emerald-500 to-cyan-400 h-full rounded-full" style="width: 72%"></div>
-              </div>
-
-              <button 
-                onclick="window.__focusApp.navigate('squads')"
-                class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 text-slate-950 font-bold text-xs uppercase tracking-wider shadow-glow-neon transition-all"
-              >
-                Join or View Squad Hub
-              </button>
-            </div>
-
+          <div class="glass-card p-6 rounded-3xl border border-slate-800">
+            <div class="text-xs font-mono text-slate-400 uppercase">Focus Consistency</div>
+            <div class="text-3xl font-extrabold text-indigo-300 font-mono mt-2">48% → 81%</div>
+            <div class="text-xs font-mono text-indigo-400 mt-1 font-bold">+69% consistency gain</div>
           </div>
 
         </div>
@@ -210,7 +171,7 @@ export function renderLandingPage(state) {
       <!-- Footer -->
       <footer class="border-t border-slate-800/80 py-8 px-4 text-center text-xs text-slate-400 font-mono">
         <p>© 2026 FocusAI — AI-Powered Attention Training Platform for Gen Z & Students (SIH Edition).</p>
-        <p class="mt-1 text-[11px] text-slate-500">"We don't want you to use your phone less. We want you to focus better." • Simulated demo telemetry.</p>
+        <p class="mt-1 text-[11px] text-slate-500">"Don't use your phone less. Focus better." • Prototype simulation telemetry.</p>
       </footer>
 
     </div>

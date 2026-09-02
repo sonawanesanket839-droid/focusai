@@ -13,6 +13,7 @@ import { renderAICoachPage } from './components/aiCoach.js';
 import { renderProfilePage } from './components/profile.js';
 import { renderFloatingCoach } from './components/floatingCoach.js';
 import { renderToastStack } from './components/toast.js';
+import { renderSIHDemoModal } from './components/sihDemoModal.js';
 
 let chartInstance = null;
 window.__challengeTab = 'focus';
@@ -63,6 +64,7 @@ function renderApp() {
         ${mainContent}
       </main>
       ${renderInterventionModals(state)}
+      ${renderSIHDemoModal(state)}
       ${renderFloatingCoach(state)}
       ${renderToastStack(state)}
     </div>
@@ -221,10 +223,11 @@ window.__focusApp = {
   activateFocusMode: (mins) => store.activateFocusMode(mins),
   exitFocusMode: (completed) => store.exitFocusMode(completed),
   
-  // SIH 1-2 Minute Demo Walkthrough
+  // SIH 60–90s Live Demo Walkthrough
   startSIHDemoTour: () => store.startSIHDemoTour(),
-  advanceSIHDemo: () => store.advanceSIHDemo(),
-  closeSIHDemo: () => store.closeSIHDemo(),
+  setSIHDemoStep: (step) => store.setSIHDemoStep(step),
+  toggleSIHAutoPlay: () => store.toggleSIHAutoPlay(),
+  closeSIHDemoModal: () => store.closeSIHDemoModal(),
 
   // Focus Challenges & Skill Missions
   setChallengeTab: (tab) => {

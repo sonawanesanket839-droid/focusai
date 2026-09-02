@@ -1,4 +1,4 @@
-// Centralized reactive state manager for FocusAI with Gamification, Focus Challenges, Squads & Rewards
+// Centralized reactive state manager for FocusAI with SIH Demo Walkthrough, Gamification, Challenges, Squads & Rewards
 
 import { INITIAL_USER, INITIAL_APP_SWITCHES, FOCUS_CHALLENGES, SKILL_FOCUS_MISSIONS, SQUAD_CHALLENGES, REWARDS_CATALOG, BADGES_DATA, WEEKLY_DATA } from './data.js';
 import { soundEngine } from './audio.js';
@@ -16,7 +16,17 @@ class StateStore {
     this.toasts = [];
     this.lastTelemetryTime = "2 min ago";
     this.activeRedeemedVoucher = null;
-    this.sihDemoStep = null; // null | 1 | 2 | 3 | 4 | 5
+    
+    // Dedicated SIH Live Demo Tour State (60–90s Judge Evaluation Flow)
+    this.sihDemo = {
+      isOpen: false,
+      currentStep: 1, // 1 to 7
+      isAutoPlaying: true,
+      autoPlayTimer: null,
+      breathingSecondsLeft: 38,
+      breathingPhase: 'Inhale gently (4s)'
+    };
+
     this.loadState();
   }
 
@@ -91,8 +101,8 @@ class StateStore {
       breathCount: 1,
       breathingPhase: 'Inhale slowly (5s)',
       isResetComplete: false,
-      switchCount: 9,
-      timeWindowMinutes: 6,
+      switchCount: 6,
+      timeWindowMinutes: 8,
       previousScore: 72,
       customMessage: null
     };
@@ -273,7 +283,7 @@ class StateStore {
     // Add to XP Activity History
     this.user.xpHistory.unshift({
       id: 'xp_' + Date.now(),
-      title: `Focus Session Completed (${focusGainMinutes}m)`,
+      title: `Deep Focus Session Completed (${focusGainMinutes}m)`,
       xp: xpGain,
       time: 'Just now',
       tag: 'Session'
@@ -352,12 +362,12 @@ class StateStore {
     
     this.intervention.isOpen = true;
     this.intervention.isResetComplete = false;
-    this.intervention.switchCount = 9;
-    this.intervention.timeWindowMinutes = 6;
-    this.intervention.customMessage = customMsg || "You've switched contexts 6 times in the last 15 minutes. High-frequency loops detected.";
+    this.intervention.switchCount = 6;
+    this.intervention.timeWindowMinutes = 8;
+    this.intervention.customMessage = customMsg || "6 context switches detected in the last 8 minutes between study, WhatsApp, Instagram, and YouTube.";
 
     soundEngine.playClick();
-    this.addToast('Attention Break Detected ⚠️', 'Context-switch spike detected. Smart intervention ready.', 'warning');
+    this.addToast('Attention Break Detected ⚠️', 'Context-switch anomaly detected. Smart intervention ready.', 'warning');
     this.notify();
   }
 
@@ -591,47 +601,56 @@ class StateStore {
     }
   }
 
-  // Smart India Hackathon (SIH) 1-2 Minute Guided Demo Flow
+  // Dedicated SIH Interactive Live Demo Tour (60–90s Step-by-Step Flow)
   startSIHDemoTour() {
-    this.sihDemoStep = 1;
-    this.navigate('focus');
-    this.setTimerMode(25, 'SIH Demo: Python Data Structures Sprint', false);
-    this.startTimer();
-    this.addToast('🚀 SIH Demo Step 1/5 Active', 'Focus session started. Simulating context-switching detection...', 'info');
-
-    // Step 2: Simulate distraction anomaly after 2.5 seconds
-    setTimeout(() => {
-      this.sihDemoStep = 2;
-      this.simulateDistraction("You've switched contexts 6 times in the last 15 minutes between VS Code & Instagram reels.");
-      this.addToast('🚀 SIH Demo Step 2/5: Distraction Detected', 'AI Attention Engine intercepted dopamine loop.', 'warning');
-    }, 2500);
-
+    this.sihDemo.isOpen = true;
+    this.sihDemo.currentStep = 1;
+    this.sihDemo.isAutoPlaying = true;
+    this.sihDemo.breathingSecondsLeft = 38;
+    this.sihDemo.breathingPhase = 'Inhale gently (4s)';
+    soundEngine.playClick();
     this.notify();
   }
 
-  advanceSIHDemo() {
-    if (this.sihDemoStep === 2) {
-      // Step 3: Complete intervention / reset
-      this.sihDemoStep = 3;
-      this.completeBreathingReset();
-      this.addToast('🚀 SIH Demo Step 3/5: Intervention Resolved', 'Neural baseline restored. Completing session milestone...', 'success');
-      
-      setTimeout(() => {
-        this.sihDemoStep = 4;
-        this.completeTimer();
-        this.addToast('🚀 SIH Demo Step 4/5: Focus Score & XP Surge', '+40 XP awarded. Navigating to Rewards Store...', 'success');
-        
-        setTimeout(() => {
-          this.sihDemoStep = 5;
-          this.navigate('rewards');
-          this.addToast('🚀 SIH Demo Step 5/5: Reward Unlocked', 'Redeem earned Focus XP for prototype learning perks!', 'success');
-        }, 1500);
-      }, 1500);
+  setSIHDemoStep(step) {
+    this.sihDemo.currentStep = Math.max(1, Math.min(7, step));
+    soundEngine.playClick();
+
+    // Trigger state changes per step for realistic live updates
+    if (step === 4) {
+      this.sihDemo.breathingSecondsLeft = 38;
+      this.sihDemo.breathingPhase = 'Exhale slowly (5s)';
+    } else if (step === 5) {
+      this.user.focusScore = 76;
+      this.user.xp = 520;
+      this.triggerScoreAnimation('+4', 'positive');
+      if (window.confetti) {
+        window.confetti({ particleCount: 60, spread: 60, origin: { y: 0.6 } });
+      }
+    } else if (step === 6) {
+      const fc1 = this.focusChallenges.find(c => c.id === 'fc1');
+      if (fc1) {
+        fc1.currentDay = 5;
+        fc1.progress = 71;
+        fc1.days[3].done = true;
+      }
+    } else if (step === 7) {
+      const rew1 = this.rewards.find(r => r.id === 'rew1');
+      if (rew1) rew1.unlocked = true;
+      if (window.confetti) {
+        window.confetti({ particleCount: 80, spread: 75, origin: { y: 0.6 } });
+      }
     }
+    this.notify();
   }
 
-  closeSIHDemo() {
-    this.sihDemoStep = null;
+  toggleSIHAutoPlay() {
+    this.sihDemo.isAutoPlaying = !this.sihDemo.isAutoPlaying;
+    this.notify();
+  }
+
+  closeSIHDemoModal() {
+    this.sihDemo.isOpen = false;
     this.notify();
   }
 
