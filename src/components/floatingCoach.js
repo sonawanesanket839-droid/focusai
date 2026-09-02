@@ -41,7 +41,7 @@ export function renderFloatingCoach(state) {
                     <i data-lucide="bot" class="w-5 h-5 text-cyan-400"></i>
                   </div>
                 </div>
-                <span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-400 border-2 border-[#090A0F] animate-pulse"></span>
+                <span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-400 border-2 border-[#090A0F]"></span>
               </div>
 
               <div>
@@ -213,18 +213,18 @@ export function renderFloatingCoach(state) {
       <!-- Floating Trigger Button -->
       <button 
         onclick="window.__focusApp.toggleFloatingChat()"
-        class="group relative flex items-center space-x-3 px-4 py-3 rounded-2xl bg-gradient-to-r from-[#121422] to-[#1A1D30] hover:from-[#171A2E] hover:to-[#222742] border border-cyan-500/40 text-white shadow-2xl shadow-cyan-500/20 hover:border-cyan-400 hover:scale-105 transition-all duration-300 cursor-pointer"
+        class="group relative flex items-center space-x-3 px-4 py-3 rounded-2xl bg-gradient-to-r from-[#121422] to-[#1A1D30] hover:from-[#171A2E] hover:to-[#222742] border border-cyan-500/40 text-white shadow-2xl shadow-cyan-500/20 hover:border-cyan-400 transition-all duration-300 cursor-pointer"
         title="Open Zenith AI Focus Coach"
       >
-        <!-- Glowing Avatar Icon -->
+        <!-- Avatar Icon -->
         <div class="relative">
-          <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-cyan-500 via-indigo-500 to-purple-600 p-[1px] shadow-glow-cyan group-hover:scale-105 transition-transform">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-cyan-500 via-indigo-500 to-purple-600 p-[1px] shadow-glow-cyan">
             <div class="w-full h-full bg-[#0E101A] rounded-[11px] flex items-center justify-center">
               <i data-lucide="bot" class="w-5 h-5 text-cyan-400"></i>
             </div>
           </div>
           <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full ${
-            isTimerRunning ? 'bg-rose-400 animate-ping' : 'bg-emerald-400 animate-pulse'
+            isTimerRunning ? 'bg-rose-400' : 'bg-emerald-400'
           } border-2 border-[#090A0F]"></span>
         </div>
 
@@ -235,7 +235,7 @@ export function renderFloatingCoach(state) {
             <span class="text-[9px] uppercase font-bold px-1.5 py-0.2 rounded bg-cyan-500/10 text-cyan-300 border border-cyan-500/20 font-mono">Coach</span>
           </div>
           <p class="text-[10px] text-cyan-300/80 font-mono">
-            ${isTimerRunning ? `⚡ Focus: ${timerDisplay}` : 'Online • Ready to help'}
+            ${isTimerRunning ? `Focus: ${timerDisplay}` : 'Online • Ready to help'}
           </p>
         </div>
 

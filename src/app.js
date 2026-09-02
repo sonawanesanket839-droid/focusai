@@ -1,4 +1,4 @@
-// Main FocusAI Application Orchestrator & View Controller
+// Main FocusAI Application Orchestrator & View Controller (SIH Attention Training Edition)
 
 import { store } from './state.js';
 import { renderNavbar } from './components/navbar.js';
@@ -7,14 +7,15 @@ import { renderDashboardPage } from './components/dashboard.js';
 import { renderFocusSessionPage } from './components/focusSession.js';
 import { renderInterventionModals } from './components/interventionModal.js';
 import { renderChallengesPage } from './components/challenges.js';
-import { renderProjectsPage, renderCreateProjectModalHTML } from './components/projects.js';
+import { renderSquadsPage } from './components/squads.js';
+import { renderRewardsPage } from './components/rewards.js';
 import { renderAICoachPage } from './components/aiCoach.js';
 import { renderProfilePage } from './components/profile.js';
 import { renderFloatingCoach } from './components/floatingCoach.js';
 import { renderToastStack } from './components/toast.js';
 
 let chartInstance = null;
-window.__selectedCategory = 'All';
+window.__challengeTab = 'focus';
 
 function renderApp() {
   const root = document.getElementById('root');
@@ -36,10 +37,14 @@ function renderApp() {
       mainContent = renderFocusSessionPage(state);
       break;
     case 'challenges':
-      mainContent = renderChallengesPage(state, window.__selectedCategory);
+      mainContent = renderChallengesPage(state);
       break;
+    case 'squads':
     case 'projects':
-      mainContent = renderProjectsPage(state);
+      mainContent = renderSquadsPage(state);
+      break;
+    case 'rewards':
+      mainContent = renderRewardsPage(state);
       break;
     case 'coach':
       mainContent = renderAICoachPage(state);
@@ -207,7 +212,7 @@ window.__focusApp = {
     store.timer.activeProjectTitle = taskTitle || null;
     store.notify();
   },
-  simulateDistraction: () => store.simulateDistraction(),
+  simulateDistraction: (msg = null) => store.simulateDistraction(msg),
   dismissIntervention: () => store.dismissIntervention(),
   startBreathingReset: () => store.startBreathingReset(),
   completeBreathingReset: () => store.completeBreathingReset(),
@@ -216,7 +221,41 @@ window.__focusApp = {
   activateFocusMode: (mins) => store.activateFocusMode(mins),
   exitFocusMode: (completed) => store.exitFocusMode(completed),
   
-  // Floating Zenith AI Coach Handlers
+  // SIH 1-2 Minute Demo Walkthrough
+  startSIHDemoTour: () => store.startSIHDemoTour(),
+  advanceSIHDemo: () => store.advanceSIHDemo(),
+  closeSIHDemo: () => store.closeSIHDemo(),
+
+  // Focus Challenges & Skill Missions
+  setChallengeTab: (tab) => {
+    window.__challengeTab = tab;
+    renderApp();
+  },
+  startFocusChallenge: (id) => store.startChallengeSession(id),
+  startSkillMission: (id) => store.startSkillMission(id),
+
+  // Squads
+  startSquadFocusSprint: (squadId, taskTitle = null) => store.startSquadFocusSprint(squadId, taskTitle),
+  toggleSquadTask: (squadId, taskId) => store.toggleSquadTask(squadId, taskId),
+  addSquadTask: (squadId, taskTitle) => {
+    const sq = store.squads.find(s => s.id === squadId);
+    if (sq && taskTitle && taskTitle.trim()) {
+      sq.tasks.push({
+        id: 'st_' + Date.now(),
+        title: taskTitle.trim(),
+        status: 'in_progress',
+        assignedTo: store.user.name
+      });
+      store.addToast('Squad Task Added! 🎯', `Added "${taskTitle}" to squad backlog.`, 'info');
+      store.notify();
+    }
+  },
+
+  // Rewards Store
+  redeemReward: (rewardId) => store.redeemReward(rewardId),
+  closeVoucherModal: () => store.closeVoucherModal(),
+
+  // Floating AI Coach Zenith Handlers
   toggleFloatingChat: (force) => store.toggleFloatingChat(force),
   clearChatHistory: () => store.clearChatHistory(),
   sendCoachPrompt: (text) => store.sendCoachMessage(text),
@@ -237,12 +276,11 @@ window.__focusApp = {
   handleCoachAction: (type, data) => {
     if (type === 'focus_rescue') {
       store.startFocusRescue(data.minutes || 10);
-    } else if (type === 'challenge') {
-      store.openChallenge(data.challengeId || 'c1');
-    } else if (type === 'project_focus') {
-      store.setTimerMode(25, `${data.projectTitle}: ${data.taskTitle}`);
-      store.navigate('focus');
-      store.startTimer();
+    } else if (type === 'challenge_advance') {
+      store.startChallengeSession(data.challengeId || 'fc1');
+      store.isFloatingChatOpen = false;
+    } else if (type === 'squad_sprint') {
+      store.startSquadFocusSprint(data.squadId || 'sq1');
       store.isFloatingChatOpen = false;
     } else if (type === 'breathing') {
       store.startBreathingReset();
@@ -255,75 +293,6 @@ window.__focusApp = {
     }
   },
   removeToast: (id) => store.removeToast(id),
-
-  setChallengeCategory: (cat) => {
-    window.__selectedCategory = cat;
-    renderApp();
-  },
-  openChallenge: (id) => store.openChallenge(id),
-  closeChallenge: () => store.closeChallenge(),
-  submitChallengeAnswer: (challengeId) => {
-    const selected = document.querySelector('input[name="challenge_option"]:checked');
-    const feedback = document.getElementById('challengeFeedback');
-    if (!selected) {
-      if (feedback) {
-        feedback.className = 'mb-4 p-3 rounded-xl text-xs font-mono bg-rose-500/20 text-rose-300 border border-rose-500/30';
-        feedback.innerText = '⚠️ Please select an answer to continue.';
-        feedback.classList.remove('hidden');
-      }
-      return;
-    }
-
-    const ch = store.challenges.find(c => c.id === challengeId);
-    const opt = ch.testOptions.find(o => o.id === selected.value);
-
-    if (opt && opt.correct) {
-      if (feedback) {
-        feedback.className = 'mb-4 p-3 rounded-xl text-xs font-mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
-        feedback.innerText = `✅ Correct! +${ch.xpReward} XP awarded! Focus Score boosted!`;
-        feedback.classList.remove('hidden');
-      }
-      setTimeout(() => {
-        store.completeChallenge(challengeId);
-      }, 1000);
-    } else {
-      if (feedback) {
-        feedback.className = 'mb-4 p-3 rounded-xl text-xs font-mono bg-rose-500/20 text-rose-300 border border-rose-500/30';
-        feedback.innerText = '❌ Incorrect. Review the logic and try again!';
-        feedback.classList.remove('hidden');
-      }
-    }
-  },
-  openCreateProjectModal: () => {
-    const container = document.getElementById('createProjectModalContainer');
-    if (container) {
-      container.innerHTML = renderCreateProjectModalHTML();
-      if (window.lucide) window.lucide.createIcons();
-    }
-  },
-  handleCreateProjectSubmit: (form) => {
-    const title = form.title.value;
-    const desc = form.description.value;
-    const cat = form.category.value;
-    if (title && desc) {
-      store.createProject(title, desc, cat);
-      const container = document.getElementById('createProjectModalContainer');
-      if (container) container.innerHTML = '';
-    }
-  },
-  promptAddTask: (projectId) => {
-    const taskTitle = prompt('Enter new task description:');
-    if (taskTitle && taskTitle.trim()) {
-      store.addTaskToProject(projectId, taskTitle.trim());
-    }
-  },
-  toggleTaskStatus: (projectId, taskId) => {
-    store.toggleTaskStatus(projectId, taskId);
-  },
-  launchTaskFocusSession: (projTitle, taskTitle) => {
-    store.setTimerMode(25, `${projTitle}: ${taskTitle}`);
-    store.navigate('focus');
-  },
   toggleMobileMenu: (force) => {
     const drawer = document.getElementById('mobileMenuDrawer');
     if (drawer) {

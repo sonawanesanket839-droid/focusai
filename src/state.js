@@ -1,6 +1,6 @@
-// Centralized reactive state manager for FocusAI with LocalStorage persistence
+// Centralized reactive state manager for FocusAI with Gamification, Focus Challenges, Squads & Rewards
 
-import { INITIAL_USER, INITIAL_APP_SWITCHES, CHALLENGES_DATA, INITIAL_PROJECTS, BADGES_DATA, WEEKLY_DATA } from './data.js';
+import { INITIAL_USER, INITIAL_APP_SWITCHES, FOCUS_CHALLENGES, SKILL_FOCUS_MISSIONS, SQUAD_CHALLENGES, REWARDS_CATALOG, BADGES_DATA, WEEKLY_DATA } from './data.js';
 import { soundEngine } from './audio.js';
 
 class StateStore {
@@ -15,54 +15,60 @@ class StateStore {
     this.chatContext = { lastTopic: null, lastItem: null };
     this.toasts = [];
     this.lastTelemetryTime = "2 min ago";
+    this.activeRedeemedVoucher = null;
+    this.sihDemoStep = null; // null | 1 | 2 | 3 | 4 | 5
     this.loadState();
   }
 
   loadState() {
     try {
       const savedUser = localStorage.getItem('focusai_user');
-      const savedProjects = localStorage.getItem('focusai_projects');
-      const savedCompletedChallenges = localStorage.getItem('focusai_completed_challenges');
+      const savedSquads = localStorage.getItem('focusai_squads');
+      const savedFocusChallenges = localStorage.getItem('focusai_focus_challenges');
+      const savedRewards = localStorage.getItem('focusai_rewards');
       const savedChat = localStorage.getItem('focusai_chat');
 
       this.user = savedUser ? JSON.parse(savedUser) : { ...INITIAL_USER };
-      this.projects = savedProjects ? JSON.parse(savedProjects) : INITIAL_PROJECTS;
-      this.completedChallengeIds = savedCompletedChallenges ? JSON.parse(savedCompletedChallenges) : ['c2'];
+      this.squads = savedSquads ? JSON.parse(savedSquads) : SQUAD_CHALLENGES;
+      this.focusChallenges = savedFocusChallenges ? JSON.parse(savedFocusChallenges) : FOCUS_CHALLENGES;
+      this.skillMissions = [...SKILL_FOCUS_MISSIONS];
+      this.rewards = savedRewards ? JSON.parse(savedRewards) : REWARDS_CATALOG;
       this.chatHistory = savedChat ? JSON.parse(savedChat) : [
         {
           id: 'm1',
           sender: 'coach',
-          text: "Hey Alex! 👋 I'm Zenith, your AI Attention Coach. I've been monitoring your simulated attention patterns today (Focus Score: 72, 27 app switches). How can I support your flow right now?",
+          text: `Hey Alex! ⚡ Zenith here. Your Focus Score is ${this.user.focusScore}/100 with an average uninterrupted focus time of ${this.user.metrics.avgFocusTimeMinutes} min (+${this.user.metrics.focusImprovementPercent}% this week). How can I support your attention training right now?`,
           time: 'Just now',
           actions: [
-            { id: 'act_rescue', label: 'Start Focus Rescue', type: 'focus_rescue', minutes: 10, icon: 'zap' },
-            { id: 'act_challenge', label: '10-Min Challenge', type: 'challenge', challengeId: 'c1', icon: 'brain' }
+            { id: 'act_fc1', label: 'Continue 7-Day Focus Challenge', type: 'challenge_advance', challengeId: 'fc1', icon: 'zap', primary: true },
+            { id: 'act_squad', label: 'Squad Goal (72%)', type: 'navigate', view: 'squads', icon: 'users' }
           ],
           suggestions: [
             "I can't focus today",
             "I keep checking Instagram",
             "Give me a 10-minute challenge",
             "Why is my focus score dropping?",
-            "Help me with my project"
+            "Help me with my squad goal"
           ]
         }
       ];
     } catch (e) {
       this.user = { ...INITIAL_USER };
-      this.projects = INITIAL_PROJECTS;
-      this.completedChallengeIds = ['c2'];
+      this.squads = SQUAD_CHALLENGES;
+      this.focusChallenges = FOCUS_CHALLENGES;
+      this.skillMissions = SKILL_FOCUS_MISSIONS;
+      this.rewards = REWARDS_CATALOG;
       this.chatHistory = [];
     }
 
     this.appSwitches = [...INITIAL_APP_SWITCHES];
     this.weeklyData = { ...WEEKLY_DATA };
-    this.challenges = [...CHALLENGES_DATA];
     this.badges = [...BADGES_DATA];
 
-    // Current screen navigation
+    // Current screen navigation: landing | dashboard | focus | challenges | squads | rewards | coach | profile
     this.currentView = 'landing';
 
-    // Timer state
+    // Timer state (Solid & Stable, No Flashing)
     this.timer = {
       mode: 25,
       title: 'Deep Focus',
@@ -87,7 +93,8 @@ class StateStore {
       isResetComplete: false,
       switchCount: 9,
       timeWindowMinutes: 6,
-      previousScore: 72
+      previousScore: 72,
+      customMessage: null
     };
 
     // 20-min Focus Mode state
@@ -99,14 +106,15 @@ class StateStore {
       interceptedAttempts: 0
     };
 
-    this.activeChallenge = null;
+    this.activeChallengeModal = null;
   }
 
   saveState() {
     try {
       localStorage.setItem('focusai_user', JSON.stringify(this.user));
-      localStorage.setItem('focusai_projects', JSON.stringify(this.projects));
-      localStorage.setItem('focusai_completed_challenges', JSON.stringify(this.completedChallengeIds));
+      localStorage.setItem('focusai_squads', JSON.stringify(this.squads));
+      localStorage.setItem('focusai_focus_challenges', JSON.stringify(this.focusChallenges));
+      localStorage.setItem('focusai_rewards', JSON.stringify(this.rewards));
       localStorage.setItem('focusai_chat', JSON.stringify(this.chatHistory));
     } catch (e) {
       console.warn('Storage save failed:', e);
@@ -123,7 +131,7 @@ class StateStore {
     this.listeners.forEach(fn => fn(this));
   }
 
-  // Toast notification helper
+  // Toast Notification System
   addToast(title, message, type = 'info') {
     const id = 'toast_' + Date.now();
     this.toasts.push({ id, title, message, type });
@@ -131,7 +139,7 @@ class StateStore {
     setTimeout(() => {
       this.toasts = this.toasts.filter(t => t.id !== id);
       this.notify();
-    }, 4000);
+    }, 4500);
   }
 
   removeToast(id) {
@@ -154,7 +162,7 @@ class StateStore {
     this.notify();
   }
 
-  // Floating Chat Panel
+  // Floating Chat Toggle
   toggleFloatingChat(force) {
     if (force !== undefined) {
       this.isFloatingChatOpen = force;
@@ -170,7 +178,7 @@ class StateStore {
       {
         id: 'm1',
         sender: 'coach',
-        text: `Hey Alex! ⚡ Zenith here. Focus Score is currently ${this.user.focusScore}/100 with ${this.user.appSwitchesToday} switches. What are we optimizing right now?`,
+        text: `Hey Alex! ⚡ Zenith here. Focus Score is ${this.user.focusScore}/100. Average uninterrupted focus is ${this.user.metrics.avgFocusTimeMinutes}m (+${this.user.metrics.focusImprovementPercent}%). What are we working on?`,
         time: 'Just now',
         actions: [
           { id: 'act_rescue', label: 'Start Focus Rescue', type: 'focus_rescue', minutes: 10, icon: 'zap' }
@@ -180,7 +188,7 @@ class StateStore {
           "I keep checking Instagram",
           "Give me a 10-minute challenge",
           "Why is my focus score dropping?",
-          "Help me with my project"
+          "Help me with my squad goal"
         ]
       }
     ];
@@ -196,7 +204,7 @@ class StateStore {
     this.timer.secondsLeft = minutes * 60;
     this.timer.status = 'idle';
     this.timer.isRescueMode = isRescue;
-    this.timer.title = isRescue ? 'Deep Focus Rescue' : 'Deep Focus';
+    this.timer.title = isRescue ? 'Deep Focus Rescue' : (minutes >= 45 ? 'Deep Work Master' : 'Deep Focus');
     this.timer.subtitle = 'Stay with one task. No switching.';
     this.timer.activeProjectTitle = taskTitle || null;
     this.notify();
@@ -220,7 +228,7 @@ class StateStore {
       }
     }, 1000);
     
-    this.addToast('Deep Focus Active', `${this.timer.title} session underway (${this.timer.mode}m).`, 'info');
+    this.addToast('Deep Focus Active 🎯', `${this.timer.title} underway (${this.timer.mode}m). No switching.`, 'info');
     this.notify();
   }
 
@@ -246,18 +254,65 @@ class StateStore {
     this.timer.status = 'completed';
     soundEngine.playCompletionChime();
 
-    const xpGain = this.timer.mode >= 25 ? 25 : this.timer.mode >= 15 ? 20 : 15;
+    // Reward XP based on focus quality
+    const xpGain = this.timer.mode >= 45 ? 80 : this.timer.mode >= 25 ? 40 : 25;
     const focusGainMinutes = this.timer.mode;
 
     this.user.xp += xpGain;
     this.user.todayFocusMinutes += focusGainMinutes;
     this.user.totalFocusMinutes += focusGainMinutes;
+    this.user.metrics.deepSessionsCompleted += 1;
     
-    const scoreBoost = this.timer.isRescueMode ? 6 : 4;
-    this.user.focusScore = Math.min(100, this.user.focusScore + scoreBoost);
-    this.triggerScoreAnimation(`+${scoreBoost}`, 'positive');
+    // Check level progression
+    if (this.user.xp >= this.user.nextLevelXp) {
+      this.user.level = "Level 4: Flow Master";
+      this.user.nextLevelXp = 1000;
+      this.addToast('Level Up! 🌟', 'You achieved Level 4: Flow Master!', 'success');
+    }
 
-    this.addToast('Session Complete! 🎉', `+${xpGain} XP earned! Focus Score increased to ${this.user.focusScore}/100.`, 'success');
+    // Add to XP Activity History
+    this.user.xpHistory.unshift({
+      id: 'xp_' + Date.now(),
+      title: `Focus Session Completed (${focusGainMinutes}m)`,
+      xp: xpGain,
+      time: 'Just now',
+      tag: 'Session'
+    });
+
+    // Measurable Improvement boost
+    if (this.user.focusScore < 98) {
+      this.user.focusScore = Math.min(100, this.user.focusScore + 4);
+    }
+    this.user.metrics.avgFocusTimeMinutes = Math.min(45, this.user.metrics.avgFocusTimeMinutes + 1);
+    this.triggerScoreAnimation('+4', 'positive');
+
+    // Advance 7-Day Focus Challenge if Day 4 active
+    const fc1 = this.focusChallenges.find(c => c.id === 'fc1');
+    if (fc1 && fc1.currentDay === 4) {
+      fc1.days[3].done = true;
+      fc1.currentDay = 5;
+      fc1.progress = 71;
+      this.user.xp += 60;
+      this.user.xpHistory.unshift({
+        id: 'xp_' + Date.now(),
+        title: '7-Day Focus Challenge: Day 4 Cleared',
+        xp: 60,
+        time: 'Just now',
+        tag: 'Challenge'
+      });
+      this.addToast('Challenge Step Cleared! ⚡', 'Day 4 of 7-Day Deep Focus Challenge completed (+60 XP)!', 'success');
+    }
+
+    // Update squad contribution
+    if (this.squads.length > 0) {
+      const sq = this.squads[0];
+      sq.currentWeeklyHours = +(sq.currentWeeklyHours + (focusGainMinutes / 60)).toFixed(1);
+      sq.progress = Math.min(100, Math.round((sq.currentWeeklyHours / sq.weeklyFocusGoalHours) * 100));
+      const myMem = sq.members.find(m => m.name === this.user.name);
+      if (myMem) myMem.focusHours = +(myMem.focusHours + (focusGainMinutes / 60)).toFixed(1);
+    }
+
+    this.addToast('Session Complete! 🎉', `+${xpGain} Focus XP earned! Focus Score is now ${this.user.focusScore}/100.`, 'success');
 
     if (window.confetti) {
       window.confetti({
@@ -288,7 +343,8 @@ class StateStore {
     this.notify();
   }
 
-  simulateDistraction() {
+  // Smart Distraction Intervention
+  simulateDistraction(customMsg = null) {
     this.intervention.previousScore = this.user.focusScore;
     const targetScore = Math.max(45, this.user.focusScore - 14);
     this.user.focusScore = targetScore;
@@ -298,9 +354,10 @@ class StateStore {
     this.intervention.isResetComplete = false;
     this.intervention.switchCount = 9;
     this.intervention.timeWindowMinutes = 6;
+    this.intervention.customMessage = customMsg || "You've switched contexts 6 times in the last 15 minutes. High-frequency loops detected.";
 
     soundEngine.playClick();
-    this.addToast('Attention Break Detected ⚠️', '9 app switches detected in 6 minutes. Penalty applied.', 'warning');
+    this.addToast('Attention Break Detected ⚠️', 'Context-switch spike detected. Smart intervention ready.', 'warning');
     this.notify();
   }
 
@@ -350,7 +407,14 @@ class StateStore {
 
     const restoreAmount = 14;
     this.user.focusScore = Math.min(100, this.user.focusScore + restoreAmount);
-    this.user.xp += 15;
+    this.user.xp += 20;
+    this.user.xpHistory.unshift({
+      id: 'xp_' + Date.now(),
+      title: 'Attention Reset Completed (3 Breaths)',
+      xp: 20,
+      time: 'Just now',
+      tag: 'Exercise'
+    });
     this.triggerScoreAnimation(`+${restoreAmount}`, 'positive');
 
     this.addToast('Attention Reset Complete 🧘', `Nervous baseline stabilized. Focus Score restored to ${this.user.focusScore}/100.`, 'success');
@@ -401,7 +465,7 @@ class StateStore {
       }
     }, 1000);
 
-    this.addToast('Focus Mode Shield Active 🛡️', 'Distraction blocking simulated for the next 20 minutes.', 'info');
+    this.addToast('Focus Shield Active 🛡️', 'Simulated context-switch blocking active for 20 minutes.', 'info');
     this.notify();
   }
 
@@ -412,120 +476,166 @@ class StateStore {
     }
     this.focusMode.isActive = false;
     if (completed) {
-      this.user.xp += 25;
+      this.user.xp += 35;
       this.user.focusScore = Math.min(100, this.user.focusScore + 8);
+      this.user.xpHistory.unshift({
+        id: 'xp_' + Date.now(),
+        title: '20-min Focus Shield Defended',
+        xp: 35,
+        time: 'Just now',
+        tag: 'Shield'
+      });
       this.triggerScoreAnimation('+8', 'positive');
       soundEngine.playCompletionChime();
-      this.addToast('Focus Mode Complete!', '+25 XP & Focus Score boosted!', 'success');
+      this.addToast('Focus Mode Complete!', '+35 XP & Focus Score boosted!', 'success');
     }
     this.notify();
   }
 
-  // Challenges
-  openChallenge(challengeId) {
-    this.activeChallenge = this.challenges.find(c => c.id === challengeId) || null;
-    this.isFloatingChatOpen = false;
-    this.notify();
-  }
-
-  closeChallenge() {
-    this.activeChallenge = null;
-    this.notify();
-  }
-
-  completeChallenge(challengeId) {
-    const ch = this.challenges.find(c => c.id === challengeId);
-    if (ch && !this.completedChallengeIds.includes(challengeId)) {
-      this.completedChallengeIds.push(challengeId);
-      this.user.xp += ch.xpReward;
-      this.user.completedChallengesCount++;
-      
-      this.user.focusScore = Math.min(100, this.user.focusScore + 3);
-      this.triggerScoreAnimation('+3', 'positive');
-
-      this.addToast('Challenge Solved! 🎯', `+${ch.xpReward} XP awarded! Focus Score boosted.`, 'success');
-
-      soundEngine.playCompletionChime();
-      if (window.confetti) {
-        window.confetti({
-          particleCount: 60,
-          spread: 60,
-          origin: { y: 0.7 }
-        });
-      }
+  // Focus Challenges
+  startChallengeSession(challengeId) {
+    const ch = this.focusChallenges.find(c => c.id === challengeId);
+    if (ch) {
+      const mins = ch.targetMinutes || 25;
+      this.setTimerMode(mins, ch.title, false);
+      this.navigate('focus');
+      this.startTimer();
+      this.addToast('Challenge Sprint Active ⚡', `Goal: ${ch.title} (${mins}m). Maintain flow!`, 'info');
     }
-    this.activeChallenge = null;
-    this.notify();
   }
 
-  // Projects
-  createProject(title, description, category) {
-    const newProj = {
-      id: 'p_' + Date.now(),
-      title,
-      description,
-      category: category || 'Engineering',
-      progress: 0,
-      members: [
-        { name: this.user.name, avatar: this.user.avatar, role: 'Creator' }
-      ],
-      tasks: [
-        { id: 't_' + Date.now(), title: 'Kickoff and initial focus sprint', status: 'in_progress', assignedTo: this.user.name, focusMinutesSpent: 0 }
-      ]
-    };
-    this.projects.unshift(newProj);
-    this.user.activeProjectsCount = this.projects.length;
-    this.addToast('Project Created 🚀', `Squad "${title}" created successfully.`, 'success');
-    this.notify();
+  startSkillMission(missionId) {
+    const sm = this.skillMissions.find(m => m.id === missionId);
+    if (sm) {
+      this.setTimerMode(25, `${sm.title} - Sprint #${sm.completedSprints + 1}`, false);
+      this.navigate('focus');
+      this.startTimer();
+      this.addToast('Skill Mission Sprint 🎯', `Focusing on: ${sm.title}`, 'info');
+    }
   }
 
-  addTaskToProject(projectId, taskTitle, assignedTo = 'Alex Rivera') {
-    const proj = this.projects.find(p => p.id === projectId);
-    if (proj) {
-      proj.tasks.push({
-        id: 't_' + Date.now(),
-        title: taskTitle,
-        status: 'not_started',
-        assignedTo: assignedTo,
-        focusMinutesSpent: 0
-      });
-      this.recalculateProjectProgress(proj);
-      this.addToast('Task Added', `"${taskTitle}" added to ${proj.title}.`, 'info');
+  // Rewards Store Redemption
+  redeemReward(rewardId) {
+    const item = this.rewards.find(r => r.id === rewardId);
+    if (!item) return;
+
+    if (item.unlocked) {
+      this.activeRedeemedVoucher = item;
       this.notify();
+      return;
     }
+
+    if (this.user.xp < item.costXP) {
+      this.addToast('Insufficient XP ⚠️', `You need ${item.costXP} XP (you have ${this.user.xp} XP). Complete more focus sessions!`, 'warning');
+      soundEngine.playClick();
+      return;
+    }
+
+    // Deduct XP and unlock reward
+    this.user.xp -= item.costXP;
+    item.unlocked = true;
+    this.activeRedeemedVoucher = item;
+    
+    this.user.xpHistory.unshift({
+      id: 'xp_' + Date.now(),
+      title: `Redeemed: ${item.title}`,
+      xp: -item.costXP,
+      time: 'Just now',
+      tag: 'Reward'
+    });
+
+    soundEngine.playCompletionChime();
+    if (window.confetti) {
+      window.confetti({ particleCount: 70, spread: 70, origin: { y: 0.6 } });
+    }
+
+    this.addToast('Reward Unlocked! 🎟️', `Claimed "${item.title}". Voucher code generated!`, 'success');
+    this.notify();
   }
 
-  toggleTaskStatus(projectId, taskId) {
-    const proj = this.projects.find(p => p.id === projectId);
-    if (proj) {
-      const task = proj.tasks.find(t => t.id === taskId);
+  closeVoucherModal() {
+    this.activeRedeemedVoucher = null;
+    this.notify();
+  }
+
+  // Squad Actions
+  startSquadFocusSprint(squadId, taskTitle = null) {
+    const sq = this.squads.find(s => s.id === squadId) || this.squads[0];
+    const taskName = taskTitle || (sq.tasks.find(t => t.status !== 'completed') || { title: 'Squad Sprint' }).title;
+    this.setTimerMode(25, `${sq.name}: ${taskName}`, false);
+    this.navigate('focus');
+    this.startTimer();
+    this.addToast('Squad Sprint Active 👥', `Contributing focus hours to "${sq.name}".`, 'info');
+  }
+
+  toggleSquadTask(squadId, taskId) {
+    const sq = this.squads.find(s => s.id === squadId);
+    if (sq) {
+      const task = sq.tasks.find(t => t.id === taskId);
       if (task) {
-        if (task.status === 'completed') task.status = 'in_progress';
-        else if (task.status === 'in_progress') {
-          task.status = 'completed';
-          this.user.xp += 15;
-          this.user.focusScore = Math.min(100, this.user.focusScore + 2);
-          this.triggerScoreAnimation('+2', 'positive');
+        task.status = task.status === 'completed' ? 'in_progress' : 'completed';
+        if (task.status === 'completed') {
+          this.user.xp += 25;
+          this.user.xpHistory.unshift({
+            id: 'xp_' + Date.now(),
+            title: `Squad Task Cleared: ${task.title}`,
+            xp: 25,
+            time: 'Just now',
+            tag: 'Squad'
+          });
           soundEngine.playCompletionChime();
-          this.addToast('Task Completed! ✅', `+15 XP for finishing "${task.title}".`, 'success');
-        } else task.status = 'in_progress';
-        
-        this.recalculateProjectProgress(proj);
+          this.addToast('Squad Task Complete! ✅', `+25 XP for finishing "${task.title}".`, 'success');
+        }
         this.notify();
       }
     }
   }
 
-  recalculateProjectProgress(proj) {
-    if (!proj.tasks || proj.tasks.length === 0) {
-      proj.progress = 0;
-      return;
-    }
-    const completed = proj.tasks.filter(t => t.status === 'completed').length;
-    proj.progress = Math.round((completed / proj.tasks.length) * 100);
+  // Smart India Hackathon (SIH) 1-2 Minute Guided Demo Flow
+  startSIHDemoTour() {
+    this.sihDemoStep = 1;
+    this.navigate('focus');
+    this.setTimerMode(25, 'SIH Demo: Python Data Structures Sprint', false);
+    this.startTimer();
+    this.addToast('🚀 SIH Demo Step 1/5 Active', 'Focus session started. Simulating context-switching detection...', 'info');
+
+    // Step 2: Simulate distraction anomaly after 2.5 seconds
+    setTimeout(() => {
+      this.sihDemoStep = 2;
+      this.simulateDistraction("You've switched contexts 6 times in the last 15 minutes between VS Code & Instagram reels.");
+      this.addToast('🚀 SIH Demo Step 2/5: Distraction Detected', 'AI Attention Engine intercepted dopamine loop.', 'warning');
+    }, 2500);
+
+    this.notify();
   }
 
-  // AI Attention Coach "Zenith" with Contextual Memory & Real App Telemetry
+  advanceSIHDemo() {
+    if (this.sihDemoStep === 2) {
+      // Step 3: Complete intervention / reset
+      this.sihDemoStep = 3;
+      this.completeBreathingReset();
+      this.addToast('🚀 SIH Demo Step 3/5: Intervention Resolved', 'Neural baseline restored. Completing session milestone...', 'success');
+      
+      setTimeout(() => {
+        this.sihDemoStep = 4;
+        this.completeTimer();
+        this.addToast('🚀 SIH Demo Step 4/5: Focus Score & XP Surge', '+40 XP awarded. Navigating to Rewards Store...', 'success');
+        
+        setTimeout(() => {
+          this.sihDemoStep = 5;
+          this.navigate('rewards');
+          this.addToast('🚀 SIH Demo Step 5/5: Reward Unlocked', 'Redeem earned Focus XP for prototype learning perks!', 'success');
+        }, 1500);
+      }, 1500);
+    }
+  }
+
+  closeSIHDemo() {
+    this.sihDemoStep = null;
+    this.notify();
+  }
+
+  // AI Attention Coach Zenith Conversation
   sendCoachMessage(userText) {
     if (!userText || !userText.trim()) return;
 
@@ -540,7 +650,6 @@ class StateStore {
     this.isCoachTyping = true;
     this.notify();
 
-    // Natural typing delay
     setTimeout(() => {
       const reply = this.generateCoachResponse(userText.trim());
       this.isCoachTyping = false;
@@ -555,41 +664,39 @@ class StateStore {
       });
       soundEngine.playClick();
       this.notify();
-    }, 750);
+    }, 700);
   }
 
   generateCoachResponse(rawQuery) {
     const query = rawQuery.toLowerCase();
-    const { user, projects, chatContext } = this;
-    const dustbinProj = projects.find(p => p.id === 'p1') || projects[0];
-    const nextTask = dustbinProj ? dustbinProj.tasks.find(t => t.status !== 'completed') : null;
-    const taskName = nextTask ? nextTask.title : 'Sprint Review';
+    const { user, squads, chatContext } = this;
+    const squad = squads[0] || { name: 'Focus Squad Alpha', progress: 72 };
 
     // 1. "I can't focus today"
     if (query.includes("can't focus") || query.includes("cannot focus") || query.includes("struggling") || query.includes("hard to focus")) {
       chatContext.lastTopic = 'focus_rescue';
       return {
-        text: `I noticed your Focus Score is ${user.focusScore}, but you've had ${user.appSwitchesToday} app switches today. Let's not force a long session. I'd recommend a 10-minute Focus Rescue to ease into single-task flow.`,
+        text: `I noticed your Focus Score is ${user.focusScore}/100, and you've had ${user.appSwitchesToday} context switches today. Your average uninterrupted focus is ${user.metrics.avgFocusTimeMinutes}m. Let's not force a long block—a 10-minute Focus Rescue will ease you back into flow.`,
         actions: [
           { id: 'act_rescue_10', label: 'Start Focus Rescue (10m)', type: 'focus_rescue', minutes: 10, icon: 'zap', primary: true },
-          { id: 'act_reset_60', label: '60-sec Reset', type: 'breathing', icon: 'wind' }
+          { id: 'act_reset_60', label: '60-sec Reset (+14 pts)', type: 'breathing', icon: 'wind' }
         ],
         suggestions: [
           "Why is my focus score dropping?",
           "Give me a 10-minute challenge",
-          "Help me with my project"
+          "Help me with my squad goal"
         ]
       };
     }
 
-    // 2. "I keep checking Instagram" / Social media loops
+    // 2. "I keep checking Instagram" / Social loops
     if (query.includes("instagram") || query.includes("reels") || query.includes("tiktok") || query.includes("scroll") || query.includes("youtube")) {
       chatContext.lastTopic = 'social_loop';
       return {
-        text: "That's a context-switching loop. Short-form feeds trigger variable dopamine surges that fragment working memory. Instead of forcing cold-turkey willpower, let's interrupt the neural loop with a brief reset or shield your focus.",
+        text: "You've switched contexts 6 times in the last 15 minutes. Short-form feeds trigger dopamine-seeking loops that fragment attention. Let's interrupt the neural loop with a 60-second breathing reset or shield your focus for 20 minutes.",
         actions: [
-          { id: 'act_reset_5m', label: '5-Min Reset', type: 'breathing', icon: 'wind', primary: true },
-          { id: 'act_focus_mode', label: 'Start Focus Mode (20m)', type: 'focus_mode', minutes: 20, icon: 'shield' }
+          { id: 'act_reset_60s', label: '60-sec Attention Reset', type: 'breathing', icon: 'wind', primary: true },
+          { id: 'act_focus_mode', label: 'Start Focus Shield (20m)', type: 'focus_mode', minutes: 20, icon: 'shield' }
         ],
         suggestions: [
           "Why is my focus score dropping?",
@@ -599,138 +706,77 @@ class StateStore {
       };
     }
 
-    // 3. Multi-turn memory: "Make it easier" or "Make it harder"
-    if (chatContext.lastTopic === 'challenge' && (query.includes("easier") || query.includes("easy") || query.includes("too hard"))) {
-      return {
-        text: "Got it! Let's dial the cognitive load down. Here is an easy 5-minute visual layout puzzle to gently recharge your attention stamina without mental friction.",
-        card: {
-          title: "CSS Flexbox Center Mastery",
-          difficulty: "Easy",
-          time: "5 minutes",
-          reward: "+15 XP",
-          challengeId: "c2"
-        },
-        actions: [
-          { id: 'act_start_easy_ch', label: 'Start Easy Challenge', type: 'challenge', challengeId: 'c2', icon: 'brain', primary: true }
-        ],
-        suggestions: [
-          "Give me a hard challenge",
-          "Help me with my project",
-          "Start Focus Rescue"
-        ]
-      };
-    }
-
-    if (chatContext.lastTopic === 'challenge' && (query.includes("harder") || query.includes("hard") || query.includes("expert") || query.includes("too easy"))) {
-      return {
-        text: "Leveling up! Here is a hard 10-minute algorithmic challenge to test deep matrix logic and intense working memory.",
-        card: {
-          title: "Fibonacci Sequence Matrix Power",
-          difficulty: "Hard",
-          time: "10 minutes",
-          reward: "+35 XP",
-          challengeId: "c6"
-        },
-        actions: [
-          { id: 'act_start_hard_ch', label: 'Start Hard Challenge', type: 'challenge', challengeId: 'c6', icon: 'brain', primary: true }
-        ],
-        suggestions: [
-          "Make it easier",
-          "Help me with my project",
-          "Start Focus Rescue"
-        ]
-      };
-    }
-
-    // 4. "Give me a 10-minute challenge" / Challenges
-    if (query.includes("challenge") || query.includes("drill") || query.includes("quiz") || query.includes("debug")) {
+    // 3. "Give me a 10-minute challenge" / Focus challenges
+    if (query.includes("challenge") || query.includes("10-minute") || query.includes("drill")) {
       chatContext.lastTopic = 'challenge';
       return {
-        text: "Absolutely. Based on your interest in Engineering & Code, I picked a medium debugging challenge to constructively channel your dopamine.",
+        text: `Based on your attention data, I recommend the 25-Minute No-Switch Challenge or advancing Day 4 of your 7-Day Deep Focus Challenge (+350 XP upon completion).`,
         card: {
-          title: "10-Minute Debug Challenge",
-          subtitle: "Debug This JavaScript Function",
+          title: "7-Day Deep Focus Challenge (Day 4)",
           difficulty: "Medium",
-          time: "10 minutes",
-          reward: "+20 XP",
-          challengeId: "c1"
+          time: "25 minutes today",
+          reward: "+350 XP Total",
+          challengeId: "fc1"
         },
         actions: [
-          { id: 'act_start_ch1', label: 'Start Challenge (+20 XP)', type: 'challenge', challengeId: 'c1', icon: 'brain', primary: true }
+          { id: 'act_start_fc1', label: 'Start Day 4 Sprint (25m)', type: 'challenge_advance', challengeId: 'fc1', icon: 'zap', primary: true },
+          { id: 'act_view_all_ch', label: 'View All Focus Challenges', type: 'navigate', view: 'challenges', icon: 'award' }
         ],
         suggestions: [
           "Make it easier",
-          "Make it harder",
-          "Help me with my project"
+          "Help me with my squad goal",
+          "Why is my focus score dropping?"
         ]
       };
     }
 
-    // 5. "Why is my focus score dropping?"
+    // 4. "Why is my focus score dropping?"
     if (query.includes("score dropping") || query.includes("why is my score") || query.includes("focus score") || query.includes("explain score")) {
       chatContext.lastTopic = 'score_analysis';
       return {
-        text: `Your score (${user.focusScore}/100) is affected by three simulated behavioral factors today:\n\n• ${user.appSwitchesToday} app switches (heavy penalty)\n• 11-minute longest uninterrupted session (target is 25m)\n• Increased evening interruptions between 7–9 PM\n\nCompleting a 10m Focus Rescue or 60-second breathing reset will actively restore lost points.`,
+        text: `Your score (${user.focusScore}/100) is governed by focus quality, not screen time:\n\n• ${user.appSwitchesToday} context switches today (context-switch penalty)\n• ${user.metrics.switchesPerHour}/hr current switch rate (down from 14/hr)\n• Average uninterrupted focus: ${user.metrics.avgFocusTimeMinutes}m (+${user.metrics.focusImprovementPercent}% this week)\n\nCompleting a 25m single-task session will push your score above 78.`,
         actions: [
-          { id: 'act_score_rescue', label: 'Start Focus Rescue', type: 'focus_rescue', minutes: 10, icon: 'zap', primary: true },
+          { id: 'act_score_rescue', label: 'Start Deep Focus (25m)', type: 'focus_rescue', minutes: 25, icon: 'zap', primary: true },
           { id: 'act_score_reset', label: '60-sec Reset (+14 pts)', type: 'breathing', icon: 'wind' }
         ],
         suggestions: [
           "I can't focus today",
           "I keep checking Instagram",
-          "Help me with my project"
+          "Help me with my squad goal"
         ]
       };
     }
 
-    // 6. "Help me with my project" / Team project tasks
-    if (query.includes("project") || query.includes("smart dustbin") || query.includes("squad") || query.includes("team") || query.includes("tasks")) {
-      chatContext.lastTopic = 'project';
+    // 5. "Help me with my squad goal"
+    if (query.includes("squad") || query.includes("project") || query.includes("team") || query.includes("group")) {
+      chatContext.lastTopic = 'squad';
       return {
-        text: `You're collaborating on "${dustbinProj ? dustbinProj.title : 'Smart Dustbin'}" (4 members, 72% complete). Your next unfinished task is "${taskName}". I recommend launching a 25-minute Deep Focus session tied directly to this sprint item.`,
+        text: `Your group "${squad.name}" has completed ${squad.currentWeeklyHours}h of its 10h weekly deep focus goal (${squad.progress}% progress). Alex Rivera (you) has contributed 2.8 hours. Launch a 25-minute sprint to push your squad past 80%!`,
         actions: [
-          { id: 'act_proj_focus', label: `Start Project Focus (${taskName})`, type: 'project_focus', projectTitle: dustbinProj ? dustbinProj.title : 'Smart Dustbin', taskTitle: taskName, icon: 'folder-kanban', primary: true }
+          { id: 'act_squad_sprint', label: 'Start 25m Squad Sprint', type: 'squad_sprint', squadId: 'sq1', icon: 'users', primary: true },
+          { id: 'act_view_squads', label: 'View Squad Leaderboard', type: 'navigate', view: 'squads', icon: 'folder-kanban' }
         ],
         suggestions: [
           "Give me a 10-minute challenge",
           "Why is my focus score dropping?",
-          "Start Focus Rescue"
+          "Analyze my focus"
         ]
       };
     }
 
-    // 7. "Analyze my focus" / Attention analysis quick chip
-    if (query.includes("analyze") || query.includes("telemetry") || query.includes("stats") || query.includes("report")) {
-      chatContext.lastTopic = 'analysis';
-      const hours = Math.floor(user.todayFocusMinutes / 60);
-      const mins = user.todayFocusMinutes % 60;
-      return {
-        text: `📊 Attention Intelligence Report (Simulated Demo):\n\n• Focus Score: ${user.focusScore}/100\n• Today's Deep Time: ${hours}h ${mins}m\n• App Switches: ${user.appSwitchesToday} (peak around Instagram/YouTube)\n• Active Streak: ${user.streakDays} Days 🔥\n• Recommendation: A 15-minute rescue block will push your score above 78.`,
-        actions: [
-          { id: 'act_analyze_rescue', label: 'Start 15m Rescue Sprint', type: 'focus_rescue', minutes: 15, icon: 'zap', primary: true },
-          { id: 'act_analyze_dash', label: 'View Dashboard Graphs', type: 'navigate', view: 'dashboard', icon: 'layout-dashboard' }
-        ],
-        suggestions: [
-          "I can't focus today",
-          "Give me a 10-minute challenge",
-          "Help me with my project"
-        ]
-      };
-    }
-
-    // Default intelligent guidance
+    // Default response
     return {
-      text: `Focus is a trainable neural muscle, not an inborn trait. With your current Focus Score of ${user.focusScore}/100 and ${user.streakDays}-day streak, a short structured session will quickly lock you into flow. What shall we tackle next?`,
+      text: `FocusAI's core philosophy: "We don't want you to use your phone less. We want you to focus better." Your focus stamina has improved by +${user.metrics.focusImprovementPercent}% this week (${user.metrics.avgFocusTimeMinutes}m avg). What challenge or mission are we tackling?`,
       actions: [
-        { id: 'act_def_rescue', label: 'Start Focus Rescue', type: 'focus_rescue', minutes: 10, icon: 'zap', primary: true },
-        { id: 'act_def_proj', label: 'Help With My Project', type: 'project_focus', projectTitle: 'Smart Dustbin', taskTitle: 'Mobile App', icon: 'folder-kanban' }
+        { id: 'act_def_focus', label: 'Start Deep Focus (25m)', type: 'focus_rescue', minutes: 25, icon: 'zap', primary: true },
+        { id: 'act_def_rewards', label: 'Check Rewards Store', type: 'navigate', view: 'rewards', icon: 'ticket' }
       ],
       suggestions: [
         "I can't focus today",
         "I keep checking Instagram",
         "Give me a 10-minute challenge",
         "Why is my focus score dropping?",
-        "Help me with my project"
+        "Help me with my squad goal"
       ]
     };
   }

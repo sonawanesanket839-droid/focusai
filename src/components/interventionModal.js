@@ -1,8 +1,8 @@
 // Smart Intervention Modal, 60-Second Breathing Reset Guide, and 20-Min Focus Mode Blocker
 
 export function renderInterventionModals(state) {
-  const { intervention, focusMode, user } = state;
-  const { isOpen, isBreathingModalOpen, breathingTimeLeft, breathCount, breathingPhase, isResetComplete, switchCount, timeWindowMinutes } = intervention;
+  const { intervention, focusMode, user, sihDemoStep } = state;
+  const { isOpen, isBreathingModalOpen, breathingTimeLeft, breathCount, breathingPhase, isResetComplete, switchCount, timeWindowMinutes, customMessage } = intervention;
 
   let content = '';
 
@@ -21,14 +21,14 @@ export function renderInterventionModals(state) {
           </div>
 
           <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs font-mono mb-2">
-            <span class="w-2 h-2 rounded-full bg-rose-400 animate-ping"></span>
-            <span>ATTENTION ANOMALY</span>
+            <span class="w-2 h-2 rounded-full bg-rose-400"></span>
+            <span>ATTENTION ANOMALY DETECTED</span>
           </div>
 
           <h3 class="text-2xl sm:text-3xl font-extrabold text-white mb-2">⚠️ Attention Break Detected</h3>
           
-          <p class="text-sm text-slate-300 mb-4 font-normal">
-            <span class="text-rose-400 font-bold font-mono">${switchCount} app switches detected</span> in the last <span class="text-rose-400 font-bold font-mono">${timeWindowMinutes} minutes</span>.
+          <p class="text-xs sm:text-sm text-slate-300 mb-4 font-normal">
+            ${customMessage || `<span class="text-rose-400 font-bold font-mono">${switchCount} context switches</span> detected in the last <span class="text-rose-400 font-bold font-mono">${timeWindowMinutes} minutes</span>.`}
           </p>
 
           <!-- Score Drop Warning Banner -->
@@ -39,9 +39,22 @@ export function renderInterventionModals(state) {
             <span class="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 text-[10px]">-14 penalty</span>
           </div>
 
+          <!-- SIH Demo Step Banner if active -->
+          ${sihDemoStep ? `
+            <div class="p-3 rounded-xl bg-cyan-950/60 border border-cyan-500/40 text-left mb-4 text-xs font-mono flex items-center justify-between">
+              <span class="text-cyan-300">🚀 SIH Demo Step 2: Context Switch Intercepted</span>
+              <button 
+                onclick="window.__focusApp.advanceSIHDemo()"
+                class="px-2.5 py-1 rounded bg-cyan-500 text-slate-950 font-bold text-[10px] uppercase"
+              >
+                Auto-Advance
+              </button>
+            </div>
+          ` : ''}
+
           <!-- Smart Intervention Actions (3 Primary Options) -->
           <div class="space-y-2.5 mb-5 text-left">
-            <div class="text-[11px] font-mono text-slate-400 uppercase">Recommended Interventions:</div>
+            <div class="text-[11px] font-mono text-slate-400 uppercase">Personalized Attention Interventions:</div>
             
             <!-- Option 1: 60-sec Reset -->
             <button 
@@ -51,14 +64,14 @@ export function renderInterventionModals(state) {
               <div class="flex items-center space-x-3">
                 <i data-lucide="wind" class="w-4 h-4 text-purple-400"></i>
                 <div>
-                  <div class="text-white text-xs font-bold font-sans">1. 60-sec Reset</div>
+                  <div class="text-white text-xs font-bold font-sans">1. 60-sec Attention Reset</div>
                   <div class="text-[10px] text-purple-300/80 font-normal font-mono lowercase">Take 3 slow breaths to calm dopamine craving</div>
                 </div>
               </div>
               <span class="text-xs text-purple-300 font-mono group-hover:translate-x-1 transition-transform">→</span>
             </button>
 
-            <!-- Option 2: 10-min / 15-min Focus Challenge -->
+            <!-- Option 2: 15-min Focus Rescue -->
             <button 
               onclick="window.__focusApp.startFocusRescue(15)"
               class="w-full p-3.5 rounded-xl bg-gradient-to-r from-cyan-500/20 to-blue-500/20 hover:from-cyan-500/30 hover:to-blue-500/30 border border-cyan-500/40 text-cyan-200 font-bold text-xs uppercase tracking-wider shadow-glow-cyan transition-all flex items-center justify-between group"
@@ -66,14 +79,14 @@ export function renderInterventionModals(state) {
               <div class="flex items-center space-x-3">
                 <i data-lucide="zap" class="w-4 h-4 text-cyan-400"></i>
                 <div>
-                  <div class="text-white text-xs font-bold font-sans">2. 10-min Focus Challenge</div>
-                  <div class="text-[10px] text-cyan-300/80 font-normal font-mono lowercase">Deep Focus Rescue • Stay with 1 task</div>
+                  <div class="text-white text-xs font-bold font-sans">2. 15-min Focus Rescue Sprint</div>
+                  <div class="text-[10px] text-cyan-300/80 font-normal font-mono lowercase">Locked into 1 task to rebuild flow baseline</div>
                 </div>
               </div>
               <span class="text-xs text-cyan-300 font-mono group-hover:translate-x-1 transition-transform">→</span>
             </button>
 
-            <!-- Option 3: 20-min Focus Mode -->
+            <!-- Option 3: 20-min Focus Shield -->
             <button 
               onclick="window.__focusApp.activateFocusMode(20)"
               class="w-full p-3.5 rounded-xl bg-gradient-to-r from-emerald-500/20 to-teal-500/20 hover:from-emerald-500/30 hover:to-teal-500/30 border border-emerald-500/40 text-emerald-200 font-bold text-xs uppercase tracking-wider shadow-glow-neon transition-all flex items-center justify-between group"
@@ -81,8 +94,8 @@ export function renderInterventionModals(state) {
               <div class="flex items-center space-x-3">
                 <i data-lucide="shield" class="w-4 h-4 text-emerald-400"></i>
                 <div>
-                  <div class="text-white text-xs font-bold font-sans">3. 20-min Focus Mode</div>
-                  <div class="text-[10px] text-emerald-300/80 font-normal font-mono lowercase">Pause notifications & shield working memory</div>
+                  <div class="text-white text-xs font-bold font-sans">3. 20-min Focus Shield</div>
+                  <div class="text-[10px] text-emerald-300/80 font-normal font-mono lowercase">Deflect incoming social loops & notifications</div>
                 </div>
               </div>
               <span class="text-xs text-emerald-300 font-mono group-hover:translate-x-1 transition-transform">→</span>
@@ -190,8 +203,7 @@ export function renderInterventionModals(state) {
       <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-xl animate-fadeIn">
         <div class="glass-card max-w-lg w-full p-8 rounded-3xl border border-emerald-500/50 shadow-2xl relative text-center">
           
-          <!-- Shield Icon -->
-          <div class="w-16 h-16 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 flex items-center justify-center mx-auto mb-4 shadow-glow-neon animate-pulse">
+          <div class="w-16 h-16 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 flex items-center justify-center mx-auto mb-4 shadow-glow-neon">
             <i data-lucide="shield-check" class="w-8 h-8"></i>
           </div>
 
@@ -205,7 +217,6 @@ export function renderInterventionModals(state) {
             "Distractions are paused for the next 20 minutes."
           </p>
 
-          <!-- Big Countdown -->
           <div class="p-6 rounded-2xl bg-slate-950/80 border border-emerald-500/30 my-4 shadow-inner">
             <div class="text-5xl font-extrabold font-mono text-white tracking-wider">
               ${formatted}
@@ -219,7 +230,6 @@ export function renderInterventionModals(state) {
             ${focusMode.interceptedAttempts} simulated switch attempts deflected
           </div>
 
-          <!-- Exit Option -->
           <button 
             onclick="window.__focusApp.exitFocusMode(false)"
             class="px-6 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 text-xs font-mono transition-all hover:text-white"
